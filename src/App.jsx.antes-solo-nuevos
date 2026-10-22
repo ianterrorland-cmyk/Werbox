@@ -1,0 +1,1293 @@
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  House,
+  Laptop,
+  Shirt,
+  Dumbbell,
+  ToyBrick,
+  CarFront,
+  Refrigerator,
+  Gamepad2,
+  Package,
+  MapPin,
+  Heart,
+  Search,
+  Plus,
+  ShieldCheck,
+  SlidersHorizontal,
+  X,
+  ShoppingBag,
+  Sofa,
+  Camera,
+  Watch,
+  Bike,
+  BookOpen,
+  Armchair,
+  ChevronDown,
+  LoaderCircle,
+  Image as ImageIcon,
+  MessageCircle,
+  RefreshCw,
+} from "lucide-react";
+
+import AuthPanel from "./AuthPanel";
+import { supabase } from "./lib/supabase";
+import "./style.css";
+
+const categories = [
+  { name: "Hogar", icon: House, color: "#E9E8F8" },
+  { name: "Tecnología", icon: Laptop, color: "#DDEBFA" },
+  { name: "Moda", icon: Shirt, color: "#F6E1E8" },
+  { name: "Deporte", icon: Dumbbell, color: "#DFF0E5" },
+  { name: "Niños", icon: ToyBrick, color: "#F9E9CB" },
+  { name: "Motor", icon: CarFront, color: "#E1E7ED" },
+  {
+    name: "Electrodomésticos",
+    icon: Refrigerator,
+    color: "#DDEFF1",
+  },
+  {
+    name: "Ocio y coleccionismo",
+    icon: Gamepad2,
+    color: "#EAE0F7",
+  },
+  { name: "Otros", icon: Package, color: "#EEEAE3" },
+];
+
+const conditions = [
+  "Nuevo",
+  "Como nuevo",
+  "Buen estado",
+  "Usado",
+];
+
+const translations = {
+  es: {
+    tagline: "El mercado de tu comunidad",
+    explore: "Explorar",
+    favorites: "Favoritos",
+    sell: "Vender",
+    heroTitle: "Lo que buscas,",
+    heroHighlight: "más cerca.",
+    heroText:
+      "Compra y vende productos cerca de ti. Una nueva forma de darles otra vida.",
+    searchPlaceholder: "¿Qué estás buscando?",
+    searchButton: "Buscar",
+    categories: "Explora por categorías",
+    categoriesText: "Encuentra algo que te encaje.",
+    latest: "Recién publicados",
+    latestText: "Descubre lo que hay cerca de ti.",
+    all: "Todos",
+    recent: "Más recientes",
+    lowPrice: "Precio: menor a mayor",
+    highPrice: "Precio: mayor a menor",
+    noResults: "Todavía no hay anuncios",
+    noResultsText:
+      "Cuando alguien publique un producto, aparecerá aquí.",
+    clear: "Quitar filtros",
+    price: "Precio máximo",
+    town: "Localidad",
+    townPlaceholder: "Ej. Barcelona",
+    condition: "Estado",
+    allConditions: "Todos los estados",
+    apply: "Aplicar filtros",
+    safeTitle: "Compra y vende con tranquilidad",
+    safeText:
+      "Conoce a la otra persona, revisa el producto y acuerda la entrega de forma segura.",
+    howTitle: "Tu comunidad, más conectada",
+    howText:
+      "Encuentra productos cerca, da una segunda vida a lo que ya no necesitas y descubre oportunidades locales.",
+    step1: "Encuentra",
+    step1Text: "Busca productos y filtra por categoría o localidad.",
+    step2: "Contacta",
+    step2Text: "Habla con la persona que vende antes de acordar nada.",
+    step3: "Acuerda",
+    step3Text: "Organizad la entrega y revisad el producto.",
+    freeTitle: "Un mercado hecho para las personas",
+    freeText:
+      "Publicar anuncios en Plazzo no tiene comisión por venta.",
+    footer: "El mercado local, de una forma más sencilla.",
+    sellTitle: "Publica tu producto",
+    sellText: "Cuéntale a la comunidad qué quieres vender.",
+    productTitle: "Nombre del producto",
+    productTitlePlaceholder: "Ej. Bicicleta urbana",
+    category: "Categoría",
+    selectCategory: "Selecciona una categoría",
+    productPrice: "Precio en euros",
+    productTown: "Localidad",
+    productCondition: "Estado del producto",
+    description: "Descripción",
+    descriptionPlaceholder: "Explica el estado y los detalles del producto",
+    imageUrl: "URL de la imagen (opcional)",
+    imagePlaceholder: "https://...",
+    publish: "Publicar anuncio",
+    publishing: "Publicando...",
+    cancel: "Cancelar",
+    loginRequired: "Inicia sesión para publicar un anuncio.",
+    setupError:
+      "No se ha podido conectar con la base de datos. Comprueba la configuración de Supabase.",
+    loadError: "No se han podido cargar los anuncios.",
+    publishError: "No se ha podido publicar el anuncio.",
+    published: "¡Anuncio publicado!",
+    required: "Completa todos los campos obligatorios.",
+    minPrice: "El precio debe ser igual o superior a cero.",
+    image: "Imagen del producto",
+    viewAll: "Ver todos",
+    messages: "Mensajes",
+    favoritesEmpty: "Aún no tienes favoritos.",
+    filters: "Filtros",
+    reset: "Restablecer",
+    retry: "Volver a cargar",
+    madeFor: "Hecho para tu comunidad",
+  },
+  ca: {
+    tagline: "El mercat de la teva comunitat",
+    explore: "Explorar",
+    favorites: "Preferits",
+    sell: "Vendre",
+    heroTitle: "El que busques,",
+    heroHighlight: "més a prop.",
+    heroText:
+      "Compra i ven productes a prop teu. Una nova manera de donar-los una altra vida.",
+    searchPlaceholder: "Què estàs buscant?",
+    searchButton: "Buscar",
+    categories: "Explora per categories",
+    categoriesText: "Troba allò que t'encaixa.",
+    latest: "Publicats recentment",
+    latestText: "Descobreix què hi ha a prop teu.",
+    all: "Tots",
+    recent: "Més recents",
+    lowPrice: "Preu: de menor a major",
+    highPrice: "Preu: de major a menor",
+    noResults: "Encara no hi ha anuncis",
+    noResultsText:
+      "Quan algú publiqui un producte, apareixerà aquí.",
+    clear: "Treure filtres",
+    price: "Preu màxim",
+    town: "Localitat",
+    townPlaceholder: "Ex. Barcelona",
+    condition: "Estat",
+    allConditions: "Tots els estats",
+    apply: "Aplicar filtres",
+    safeTitle: "Compra i ven amb tranquil·litat",
+    safeText:
+      "Coneix l'altra persona, revisa el producte i acorda el lliurament amb seguretat.",
+    howTitle: "La teva comunitat, més connectada",
+    howText:
+      "Troba productes a prop, dona una segona vida al que ja no necessites i descobreix oportunitats locals.",
+    step1: "Troba",
+    step1Text: "Busca productes i filtra per categoria o localitat.",
+    step2: "Contacta",
+    step2Text: "Parla amb la persona venedora abans d'acordar res.",
+    step3: "Acorda",
+    step3Text: "Organitzeu el lliurament i reviseu el producte.",
+    freeTitle: "Un mercat fet per a les persones",
+    freeText:
+      "Publicar anuncis a Plazzo no té comissió per venda.",
+    footer: "El mercat local, d'una manera més senzilla.",
+    sellTitle: "Publica el teu producte",
+    sellText: "Explica a la comunitat què vols vendre.",
+    productTitle: "Nom del producte",
+    productTitlePlaceholder: "Ex. Bicicleta urbana",
+    category: "Categoria",
+    selectCategory: "Selecciona una categoria",
+    productPrice: "Preu en euros",
+    productTown: "Localitat",
+    productCondition: "Estat del producte",
+    description: "Descripció",
+    descriptionPlaceholder: "Explica l'estat i els detalls del producte",
+    imageUrl: "URL de la imatge (opcional)",
+    imagePlaceholder: "https://...",
+    publish: "Publicar anunci",
+    publishing: "Publicant...",
+    cancel: "Cancel·lar",
+    loginRequired: "Inicia sessió per publicar un anunci.",
+    setupError:
+      "No s'ha pogut connectar amb la base de dades. Comprova la configuració de Supabase.",
+    loadError: "No s'han pogut carregar els anuncis.",
+    publishError: "No s'ha pogut publicar l'anunci.",
+    published: "Anunci publicat!",
+    required: "Completa tots els camps obligatoris.",
+    minPrice: "El preu ha de ser igual o superior a zero.",
+    image: "Imatge del producte",
+    viewAll: "Veure tots",
+    messages: "Missatges",
+    favoritesEmpty: "Encara no tens preferits.",
+    filters: "Filtres",
+    reset: "Restablir",
+    retry: "Torna-ho a carregar",
+    madeFor: "Fet per a la teva comunitat",
+  },
+};
+
+function getCategory(name) {
+  return categories.find((category) => category.name === name);
+}
+
+function formatPrice(price) {
+  return Number(price).toLocaleString("es-ES", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 2,
+  });
+}
+
+function ProductCard({ product, liked, onFavorite, onOpen }) {
+  const category = getCategory(product.category);
+  const Icon = category?.icon || Package;
+  const condition = product.condition || "";
+
+  return (
+    <article className="product-card">
+      <button
+        type="button"
+        className="product-image"
+        style={{
+          backgroundColor: category?.color || "#EEEAE3",
+          cursor: "pointer",
+          padding: 0,
+          border: 0,
+          overflow: "hidden",
+          width: "100%",
+          position: "relative",
+        }}
+        onClick={() => onOpen(product)}
+        aria-label={product.title}
+      >
+        {product.image_url ? (
+          <img
+            src={product.image_url}
+            alt={product.title}
+            loading="lazy"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+          />
+        ) : (
+          <Icon
+            className="product-emoji"
+            size={78}
+            strokeWidth={1.15}
+            aria-label={product.title}
+          />
+        )}
+
+        {condition && (
+          <span className="condition-tag">{condition}</span>
+        )}
+      </button>
+
+      <button
+        type="button"
+        className={`product-heart ${liked ? "liked" : ""}`}
+        aria-label={liked ? "Quitar de favoritos" : "Añadir a favoritos"}
+        onClick={() => onFavorite(product.id)}
+      >
+        <Heart size={18} fill={liked ? "currentColor" : "none"} />
+      </button>
+
+      <button
+        type="button"
+        className="product-info"
+        onClick={() => onOpen(product)}
+        style={{
+          textAlign: "left",
+          width: "100%",
+          border: 0,
+          background: "transparent",
+          cursor: "pointer",
+          color: "inherit",
+        }}
+      >
+        <div className="product-category">{product.category}</div>
+        <h3>{product.title}</h3>
+
+        <div className="product-bottom">
+          <strong>{formatPrice(product.price)}</strong>
+          <span>
+            <MapPin size={12} /> {product.town}
+          </span>
+        </div>
+      </button>
+    </article>
+  );
+}
+
+export default function App() {
+  const [language, setLanguage] = useState("es");
+  const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("");
+  const [favorites, setFavorites] = useState([]);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [sort, setSort] = useState("recent");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [maxPrice, setMaxPrice] = useState("");
+  const [town, setTown] = useState("");
+  const [condition, setCondition] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadMessage, setLoadMessage] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [publishing, setPublishing] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const [form, setForm] = useState({
+    title: "",
+    category: "",
+    price: "",
+    town: "",
+    condition: "Buen estado",
+    description: "",
+    image_url: "",
+    brand: "",
+    stock: "1",
+    weight_kg: "",
+    package_length_cm: "",
+    package_width_cm: "",
+    package_height_cm: "",
+  });
+
+  const t = translations[language];
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  async function loadProducts() {
+    setLoading(true);
+    setLoadMessage("");
+
+    if (!supabase) {
+      setProducts([]);
+      setLoadMessage(t.setupError);
+      setLoading(false);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Error cargando anuncios:", error);
+      setProducts([]);
+      setLoadMessage(t.loadError);
+    } else {
+      setProducts(data || []);
+    }
+
+    setLoading(false);
+  }
+
+  function toggleFavorite(id) {
+    setFavorites((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id]
+    );
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setActiveCategory("");
+    setMaxPrice("");
+    setTown("");
+    setCondition("");
+    setFavoritesOnly(false);
+    setSort("recent");
+  }
+
+  const filteredProducts = useMemo(() => {
+    let result = [...products];
+
+    const term = search.trim().toLowerCase();
+    if (term) {
+      result = result.filter((product) =>
+        [
+          product.title,
+          product.category,
+          product.town,
+          product.description,
+        ]
+          .filter(Boolean)
+          .some((value) => String(value).toLowerCase().includes(term))
+      );
+    }
+
+    if (activeCategory) {
+      result = result.filter(
+        (product) => product.category === activeCategory
+      );
+    }
+
+    if (town.trim()) {
+      result = result.filter((product) =>
+        String(product.town || "")
+          .toLowerCase()
+          .includes(town.trim().toLowerCase())
+      );
+    }
+
+    if (maxPrice !== "") {
+      result = result.filter(
+        (product) => Number(product.price) <= Number(maxPrice)
+      );
+    }
+
+    if (condition) {
+      result = result.filter(
+        (product) => product.condition === condition
+      );
+    }
+
+    if (favoritesOnly) {
+      result = result.filter((product) =>
+        favorites.includes(product.id)
+      );
+    }
+
+    if (sort === "low") {
+      result.sort((a, b) => Number(a.price) - Number(b.price));
+    } else if (sort === "high") {
+      result.sort((a, b) => Number(b.price) - Number(a.price));
+    } else {
+      result.sort(
+        (a, b) =>
+          new Date(b.created_at || 0).getTime() -
+          new Date(a.created_at || 0).getTime()
+      );
+    }
+
+    return result;
+  }, [
+    products,
+    search,
+    activeCategory,
+    town,
+    maxPrice,
+    condition,
+    favoritesOnly,
+    favorites,
+    sort,
+  ]);
+
+  function openSell() {
+    setNotice("");
+
+    if (!supabase) {
+      setNotice(t.setupError);
+      return;
+    }
+
+    setModalOpen(true);
+  }
+
+  async function handleSell(event) {
+    event.preventDefault();
+    setNotice("");
+
+    if (!form.title.trim() || !form.category || !form.town.trim() ||
+        form.price === "" || !form.condition) {
+      setNotice(t.required);
+      return;
+    }
+
+    if (!Number.isFinite(Number(form.price)) || Number(form.price) < 0) {
+      setNotice(t.minPrice);
+      return;
+    }
+
+    if (!supabase) {
+      setNotice(t.setupError);
+      return;
+    }
+
+    setPublishing(true);
+
+    try {
+      const { data: authData, error: authError } =
+        await supabase.auth.getUser();
+
+      if (authError || !authData?.user) {
+        setNotice(t.loginRequired);
+        setPublishing(false);
+        return;
+      }
+
+      const newProduct = {
+        title: form.title.trim(),
+        category: form.category,
+        price: Number(form.price),
+        town: form.town.trim(),
+        condition: form.condition,
+        description: form.description.trim(),
+        image_url: form.image_url.trim() || null,
+        brand: form.brand.trim() || null,
+        stock: Math.max(1, Math.floor(Number(form.stock) || 1)),
+        weight_kg: form.weight_kg === "" ? null : Number(form.weight_kg),
+        package_length_cm: form.package_length_cm === "" ? null : Number(form.package_length_cm),
+        package_width_cm: form.package_width_cm === "" ? null : Number(form.package_width_cm),
+        package_height_cm: form.package_height_cm === "" ? null : Number(form.package_height_cm),
+        user_id: authData.user.id,
+      };
+
+      const { error } = await supabase
+        .from("products")
+        .insert(newProduct);
+
+      if (error) {
+        console.error("Error publicando anuncio:", error);
+        setNotice(`${t.publishError} ${error.message}`);
+        setPublishing(false);
+        return;
+      }
+
+      setForm({
+        title: "",
+        category: "",
+        price: "",
+        town: "",
+        condition: "Buen estado",
+        description: "",
+        image_url: "",
+        brand: "",
+        stock: "1",
+        weight_kg: "",
+        package_length_cm: "",
+        package_width_cm: "",
+        package_height_cm: "",
+      });
+
+      setModalOpen(false);
+      setNotice(t.published);
+      await loadProducts();
+    } catch (error) {
+      console.error(error);
+      setNotice(t.publishError);
+    }
+
+    setPublishing(false);
+  }
+
+  function openProduct(product) {
+    setSelectedProduct(product);
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <a
+          className="brand"
+          href="#inicio"
+          aria-label="Plazzo, inicio"
+          style={{ textDecoration: "none", color: "inherit" }}
+        >
+          <span className="brand-mark">P</span>
+          <span>Plazzo</span>
+        </a>
+
+        <nav className="main-nav">
+          <a href="#explorar">{t.explore}</a>
+          <a href="#categorias">{t.categories}</a>
+        </nav>
+
+        <div className="header-actions">
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => {
+              setFavoritesOnly((value) => !value);
+              document.getElementById("explorar")?.scrollIntoView({
+                behavior: "smooth",
+              });
+            }}
+            aria-label={t.favorites}
+            title={t.favorites}
+          >
+            <Heart size={18} fill={favoritesOnly ? "currentColor" : "none"} />
+            <span>{t.favorites}</span>
+          </button>
+
+          <label className="language-picker">
+            <span className="sr-only">Idioma</span>
+            <select
+              value={language}
+              onChange={(event) => setLanguage(event.target.value)}
+              aria-label="Idioma"
+            >
+              <option value="es">ES</option>
+              <option value="ca">CA</option>
+            </select>
+            <ChevronDown size={14} />
+          </label>
+
+          <AuthPanel />
+
+          <button
+            type="button"
+            className="button button-primary sell-button"
+            onClick={openSell}
+          >
+            <Plus size={17} />
+            {t.sell}
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero" id="inicio">
+          <div className="hero-content">
+            <span className="eyebrow">
+              <span className="eyebrow-dot" />
+              {t.tagline}
+            </span>
+
+            <h1>
+              {t.heroTitle}
+              <br />
+              <span>{t.heroHighlight}</span>
+            </h1>
+
+            <p>{t.heroText}</p>
+
+            <form
+              className="hero-search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                document.getElementById("explorar")?.scrollIntoView({
+                  behavior: "smooth",
+                });
+              }}
+            >
+              <Search size={20} />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={t.searchPlaceholder}
+                aria-label={t.searchPlaceholder}
+              />
+              <button className="button button-primary" type="submit">
+                {t.searchButton}
+              </button>
+            </form>
+
+            <div className="hero-trust">
+              <ShieldCheck size={17} />
+              <span>{t.freeText}</span>
+            </div>
+          </div>
+
+          <div className="hero-art" aria-hidden="true">
+            <div className="hero-orbit orbit-one" />
+            <div className="hero-orbit orbit-two" />
+            <div className="hero-product product-one">
+              <Laptop size={64} strokeWidth={1.1} />
+            </div>
+            <div className="hero-product product-two">
+              <Sofa size={54} strokeWidth={1.1} />
+            </div>
+            <div className="hero-product product-three">
+              <Camera size={42} strokeWidth={1.1} />
+            </div>
+            <div className="hero-product product-four">
+              <Bike size={45} strokeWidth={1.1} />
+            </div>
+            <div className="hero-sparkle sparkle-one">✳</div>
+            <div className="hero-sparkle sparkle-two">✦</div>
+          </div>
+        </section>
+
+        <section className="categories-section" id="categorias">
+          <div className="section-heading">
+            <div>
+              <span className="section-kicker">PLAZZO MARKETPLACE</span>
+              <h2>{t.categories}</h2>
+              <p>{t.categoriesText}</p>
+            </div>
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => {
+                setActiveCategory("");
+                document.getElementById("explorar")?.scrollIntoView({
+                  behavior: "smooth",
+                });
+              }}
+            >
+              {t.viewAll} <span>→</span>
+            </button>
+          </div>
+
+          <div className="category-grid">
+            {categories.map(({ name, icon: Icon, color }) => (
+              <button
+                type="button"
+                key={name}
+                className={`category-card ${
+                  activeCategory === name ? "category-active" : ""
+                }`}
+                onClick={() => {
+                  setActiveCategory((current) => current === name ? "" : name);
+                  document.getElementById("explorar")?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+                }}
+              >
+                <span
+                  className="category-icon"
+                  style={{ backgroundColor: color }}
+                >
+                  <Icon size={25} strokeWidth={1.6} />
+                </span>
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="products-section" id="explorar">
+          <div className="section-heading">
+            <div>
+              <span className="section-kicker">DESCUBRE PLAZZO</span>
+              <h2>
+                {favoritesOnly ? t.favorites : t.latest}
+              </h2>
+              <p>{t.latestText}</p>
+            </div>
+
+            <div className="product-toolbar">
+              <button
+                type="button"
+                className={`button button-secondary ${
+                  filtersOpen ? "is-active" : ""
+                }`}
+                onClick={() => setFiltersOpen((value) => !value)}
+              >
+                <SlidersHorizontal size={16} />
+                {t.filters}
+              </button>
+
+              <label className="sort-select">
+                <span className="sr-only">Ordenar anuncios</span>
+                <select
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value)}
+                >
+                  <option value="recent">{t.recent}</option>
+                  <option value="low">{t.lowPrice}</option>
+                  <option value="high">{t.highPrice}</option>
+                </select>
+                <ChevronDown size={14} />
+              </label>
+            </div>
+          </div>
+
+          {filtersOpen && (
+            <div className="filter-panel">
+              <label>
+                {t.price}
+                <input
+                  type="number"
+                  min="0"
+                  value={maxPrice}
+                  onChange={(event) => setMaxPrice(event.target.value)}
+                  placeholder="100"
+                />
+              </label>
+
+              <label>
+                {t.town}
+                <input
+                  value={town}
+                  onChange={(event) => setTown(event.target.value)}
+                  placeholder={t.townPlaceholder}
+                />
+              </label>
+
+              <label>
+                {t.condition}
+                <select
+                  value={condition}
+                  onChange={(event) => setCondition(event.target.value)}
+                >
+                  <option value="">{t.allConditions}</option>
+                  {conditions.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={clearFilters}
+              >
+                {t.reset}
+              </button>
+            </div>
+          )}
+
+          {notice && !modalOpen && (
+            <div className="notice-message" role="status">
+              <span>{notice}</span>
+              <button
+                type="button"
+                onClick={() => setNotice("")}
+                aria-label="Cerrar aviso"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="loading-state">
+              <LoaderCircle size={30} className="loading-spinner" />
+              <p>{t.latest}…</p>
+            </div>
+          ) : loadMessage ? (
+            <div className="empty-state">
+              <Package size={30} />
+              <p>{loadMessage}</p>
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={loadProducts}
+              >
+                <RefreshCw size={15} />
+                {t.retry}
+              </button>
+            </div>
+          ) : filteredProducts.length > 0 ? (
+            <div className="product-grid">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  liked={favorites.includes(product.id)}
+                  onFavorite={toggleFavorite}
+                  onOpen={openProduct}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <Search size={30} />
+              <p>
+                {favoritesOnly && favorites.length === 0
+                  ? t.favoritesEmpty
+                  : t.noResults}
+              </p>
+              <span>{t.noResultsText}</span>
+              <button
+                type="button"
+                className="text-button"
+                onClick={clearFilters}
+              >
+                {t.clear}
+              </button>
+            </div>
+          )}
+        </section>
+
+        <section className="how-section">
+          <div className="how-intro">
+            <span className="section-kicker">SENCILLO Y LOCAL</span>
+            <h2>{t.howTitle}</h2>
+            <p>{t.howText}</p>
+          </div>
+
+          <div className="how-grid">
+            <article className="how-card">
+              <span className="how-number">01</span>
+              <div className="how-icon"><Search size={24} /></div>
+              <h3>{t.step1}</h3>
+              <p>{t.step1Text}</p>
+            </article>
+
+            <article className="how-card">
+              <span className="how-number">02</span>
+              <div className="how-icon"><MessageCircle size={24} /></div>
+              <h3>{t.step2}</h3>
+              <p>{t.step2Text}</p>
+            </article>
+
+            <article className="how-card">
+              <span className="how-number">03</span>
+              <div className="how-icon"><ShoppingBag size={24} /></div>
+              <h3>{t.step3}</h3>
+              <p>{t.step3Text}</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="community-banner">
+          <div className="community-icon">
+            <ShieldCheck size={30} />
+          </div>
+          <div>
+            <h2>{t.safeTitle}</h2>
+            <p>{t.safeText}</p>
+          </div>
+          <button
+            type="button"
+            className="button button-light"
+            onClick={openSell}
+          >
+            <Plus size={17} />
+            {t.sell}
+          </button>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <a
+          href="#inicio"
+          className="brand footer-brand"
+          style={{ textDecoration: "none", color: "inherit" }}
+        >
+          <span className="brand-mark">P</span>
+          <span>Plazzo</span>
+        </a>
+
+        <p>{t.footer}</p>
+        <span className="footer-note">© {new Date().getFullYear()} Plazzo</span>
+      </footer>
+
+      {modalOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setModalOpen(false);
+          }}
+        >
+          <section
+            className="sell-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sell-modal-title"
+          >
+            <div className="modal-heading">
+              <div>
+                <span className="section-kicker">PLAZZO MARKETPLACE</span>
+                <h2 id="sell-modal-title">{t.sellTitle}</h2>
+                <p>{t.sellText}</p>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setModalOpen(false)}
+                aria-label={t.cancel}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form className="sell-form" onSubmit={handleSell}>
+              <label>
+                {t.productTitle} *
+                <input
+                  required
+                  maxLength={120}
+                  value={form.title}
+                  onChange={(event) =>
+                    setForm({ ...form, title: event.target.value })
+                  }
+                  placeholder={t.productTitlePlaceholder}
+                />
+              </label>
+
+              <div className="form-row">
+                <label>
+                  {t.category} *
+                  <select
+                    required
+                    value={form.category}
+                    onChange={(event) =>
+                      setForm({ ...form, category: event.target.value })
+                    }
+                  >
+                    <option value="">{t.selectCategory}</option>
+                    {categories.map((item) => (
+                      <option key={item.name} value={item.name}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  {t.productPrice} *
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.price}
+                    onChange={(event) =>
+                      setForm({ ...form, price: event.target.value })
+                    }
+                    placeholder="25"
+                  />
+                </label>
+              </div>
+
+              <label>
+                {t.productTown} *
+                <input
+                  required
+                  maxLength={100}
+                  value={form.town}
+                  onChange={(event) =>
+                    setForm({ ...form, town: event.target.value })
+                  }
+                  placeholder={t.townPlaceholder}
+                />
+              </label>
+
+              <div className="form-row">
+                <label>
+                  Marca (opcional)
+                  <input
+                    maxLength={100}
+                    value={form.brand}
+                    onChange={(event) => setForm({ ...form, brand: event.target.value })}
+                    placeholder="Ej. Samsung"
+                  />
+                </label>
+                <label>
+                  Unidades disponibles *
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={form.stock}
+                    onChange={(event) => setForm({ ...form, stock: event.target.value })}
+                  />
+                </label>
+              </div>
+
+              <p className="section-kicker">DATOS DEL PAQUETE (OPCIONALES)</p>
+              <div className="form-row">
+                <label>
+                  Peso (kg)
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={form.weight_kg}
+                    onChange={(event) => setForm({ ...form, weight_kg: event.target.value })}
+                    placeholder="Ej. 2.5"
+                  />
+                </label>
+                <label>
+                  Largo (cm)
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.1"
+                    value={form.package_length_cm}
+                    onChange={(event) => setForm({ ...form, package_length_cm: event.target.value })}
+                    placeholder="Ej. 30"
+                  />
+                </label>
+              </div>
+              <div className="form-row">
+                <label>
+                  Ancho (cm)
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.1"
+                    value={form.package_width_cm}
+                    onChange={(event) => setForm({ ...form, package_width_cm: event.target.value })}
+                    placeholder="Ej. 20"
+                  />
+                </label>
+                <label>
+                  Alto (cm)
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.1"
+                    value={form.package_height_cm}
+                    onChange={(event) => setForm({ ...form, package_height_cm: event.target.value })}
+                    placeholder="Ej. 15"
+                  />
+                </label>
+              </div>
+
+              <label>
+                {t.productCondition} *
+                <select
+                  required
+                  value={form.condition}
+                  onChange={(event) =>
+                    setForm({ ...form, condition: event.target.value })
+                  }
+                >
+                  {conditions.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                {t.description}
+                <textarea
+                  rows={4}
+                  maxLength={2000}
+                  value={form.description}
+                  onChange={(event) =>
+                    setForm({ ...form, description: event.target.value })
+                  }
+                  placeholder={t.descriptionPlaceholder}
+                />
+              </label>
+
+              <label>
+                <span className="form-label-with-icon">
+                  <ImageIcon size={15} /> {t.imageUrl}
+                </span>
+                <input
+                  type="url"
+                  value={form.image_url}
+                  onChange={(event) =>
+                    setForm({ ...form, image_url: event.target.value })
+                  }
+                  placeholder={t.imagePlaceholder}
+                />
+              </label>
+
+              {notice && (
+                <p className="form-notice" role="alert">{notice}</p>
+              )}
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() => {
+                    setModalOpen(false);
+                    setNotice("");
+                  }}
+                >
+                  {t.cancel}
+                </button>
+
+                <button
+                  type="submit"
+                  className="button button-primary"
+                  disabled={publishing}
+                >
+                  {publishing ? (
+                    <>
+                      <LoaderCircle size={16} className="loading-spinner" />
+                      {t.publishing}
+                    </>
+                  ) : (
+                    <>
+                      <Plus size={17} />
+                      {t.publish}
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {selectedProduct && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedProduct(null);
+          }}
+        >
+          <section
+            className="product-detail-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-detail-title"
+          >
+            <button
+              type="button"
+              className="detail-close icon-button"
+              onClick={() => setSelectedProduct(null)}
+              aria-label="Cerrar"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="detail-image">
+              {selectedProduct.image_url ? (
+                <img
+                  src={selectedProduct.image_url}
+                  alt={selectedProduct.title}
+                />
+              ) : (
+                (() => {
+                  const Icon =
+                    getCategory(selectedProduct.category)?.icon || Package;
+                  return <Icon size={80} strokeWidth={1.1} />;
+                })()
+              )}
+            </div>
+
+            <div className="detail-content">
+              <span className="section-kicker">
+                {selectedProduct.category}
+              </span>
+              <h2 id="product-detail-title">{selectedProduct.title}</h2>
+              <strong className="detail-price">
+                {formatPrice(selectedProduct.price)}
+              </strong>
+              <p className="detail-town">
+                <MapPin size={15} /> {selectedProduct.town}
+              </p>
+
+              {selectedProduct.condition && (
+                <span className="condition-tag detail-condition">
+                  {selectedProduct.condition}
+                </span>
+              )}
+
+              <p className="detail-description">
+                {selectedProduct.description || " "}
+              </p>
+
+              <button
+                type="button"
+                className="button button-primary detail-favorite"
+                onClick={() => toggleFavorite(selectedProduct.id)}
+              >
+                <Heart
+                  size={17}
+                  fill={favorites.includes(selectedProduct.id) ? "currentColor" : "none"}
+                />
+                {favorites.includes(selectedProduct.id)
+                  ? t.favorites
+                  : "Añadir a favoritos"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
