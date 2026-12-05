@@ -28,31 +28,49 @@ import {
   LoaderCircle,
   Image as ImageIcon,
   MessageCircle,
-  RefreshCw, ShoppingCart, PackageCheck} from "lucide-react";
+  RefreshCw, ShoppingCart, PackageCheck,
+  Smartphone,
+  Tablet,
+  Tv,
+  Headphones,
+  Lightbulb,
+  Cpu,
+  Cable,
+} from "lucide-react";
 
 import AuthPanel from "./AuthPanel";
 import { supabase } from "./lib/supabase";
 import "./style.css";
 
-const categories = [
-  { name: "Hogar", icon: House, color: "#E9E8F8" },
-  { name: "Tecnología", icon: Laptop, color: "#DDEBFA" },
-  { name: "Moda", icon: Shirt, color: "#F6E1E8" },
-  { name: "Deporte", icon: Dumbbell, color: "#DFF0E5" },
-  { name: "Niños", icon: ToyBrick, color: "#F9E9CB" },
-  { name: "Motor", icon: CarFront, color: "#E1E7ED" },
-  {
-    name: "Electrodomésticos",
-    icon: Refrigerator,
-    color: "#DDEFF1",
-  },
-  {
-    name: "Ocio y coleccionismo",
-    icon: Gamepad2,
-    color: "#EAE0F7",
-  },
-  { name: "Otros", icon: Package, color: "#EEEAE3" },
-];
+const categoryIcons = {
+  "Móviles y telefonía": Smartphone,
+  "Informática y ordenadores": Laptop,
+  "Tablets y lectores electrónicos": Tablet,
+  "Televisores y entretenimiento": Tv,
+  "Audio y sonido": Headphones,
+  "Gaming y videojuegos": Gamepad2,
+  "Fotografía y vídeo": Camera,
+  "Smartwatches y wearables": Watch,
+  "Hogar inteligente": Lightbulb,
+  "Gadgets y electrónica": Package,
+  "Componentes y redes": Cpu,
+  "Cables, cargadores y accesorios": Cable,
+};
+
+const categoryColors = {
+  "Móviles y telefonía": "#DDEBFA",
+  "Informática y ordenadores": "#E1E7ED",
+  "Tablets y lectores electrónicos": "#EAE0F7",
+  "Televisores y entretenimiento": "#DDEFF1",
+  "Audio y sonido": "#F6E1E8",
+  "Gaming y videojuegos": "#E9E8F8",
+  "Fotografía y vídeo": "#F9E9CB",
+  "Smartwatches y wearables": "#DFF0E5",
+  "Hogar inteligente": "#DDEFF1",
+  "Gadgets y electrónica": "#EEEAE3",
+  "Componentes y redes": "#DDEBFA",
+  "Cables, cargadores y accesorios": "#E1E7ED",
+};
 
 const conditions = ["Nuevo"];
 
@@ -119,11 +137,13 @@ const translations = {
     publishing: "Publicando...",
     cancel: "Cancelar",
     loginRequired: "Inicia sesión para publicar un anuncio.",
+    ordersLoginRequired: "Inicia sesión para consultar tus pedidos.",
+    cartPending: "La cesta y el proceso de compra están pendientes de implementación.",
     setupError:
       "No se ha podido conectar con la base de datos. Comprueba la configuración de Supabase.",
     loadError: "No se han podido cargar los anuncios.",
     publishError: "No se ha podido publicar el anuncio.",
-    published: "¡Anuncio publicado!",
+    published: "Anuncio enviado a revisión. El equipo de Werbox lo revisará antes de publicarlo.",
     required: "Completa todos los campos obligatorios.",
     minPrice: "El precio debe ser igual o superior a cero.",
     image: "Imagen del producto",
@@ -169,7 +189,7 @@ const translations = {
       "Coneix l'altra persona, revisa el producte i acorda el lliurament amb seguretat.",
     howTitle: "La teva comunitat, més connectada",
     howText:
-      "Descobreix productes nous de llar, tecnologia, moda i molt més en un sol lloc.",
+      "Descobreix mòbils, informàtica, gaming, electrònica i els últims gadgets. Tot el que necessites en tecnologia, en un sol lloc.",
     step1: "Troba",
     step1Text: "Busca productes i filtra per categoria o localitat.",
     step2: "Contacta",
@@ -197,11 +217,13 @@ const translations = {
     publishing: "Publicant...",
     cancel: "Cancel·lar",
     loginRequired: "Inicia sessió per publicar un anunci.",
+    ordersLoginRequired: "Inicia sessió per consultar les teves comandes.",
+    cartPending: "La cistella i el procés de compra estan pendents d'implementació.",
     setupError:
       "No s'ha pogut connectar amb la base de dades. Comprova la configuració de Supabase.",
     loadError: "No s'han pogut carregar els anuncis.",
     publishError: "No s'ha pogut publicar l'anunci.",
-    published: "Anunci publicat!",
+    published: "Anunci enviat a revisió. L’equip de Werbox el revisarà abans de publicar-lo.",
     required: "Completa tots els camps obligatoris.",
     minPrice: "El preu ha de ser igual o superior a zero.",
     image: "Imatge del producte",
@@ -215,22 +237,40 @@ const translations = {
   },
 };
 
+const catalanCategories = {
+  "Hogar": "Llar",
+  "Tecnología": "Tecnologia",
+  "Moda": "Moda",
+  "Deporte": "Esport",
+  "Niños": "Nens",
+  "Motor": "Motor",
+  "Electrodomésticos": "Electrodomèstics",
+  "Ocio y coleccionismo": "Oci i col·leccionisme",
+  "Otros": "Altres",
+};
+
 function getCategory(name) {
-  return categories.find((category) => category.name === name);
+  return {
+    icon: categoryIcons[name] || Package,
+    color: categoryColors[name] || "#EEEAE3",
+  };
 }
 
 function formatPrice(price) {
-  return Number(price).toLocaleString("es-ES", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 2,
-  });
+  return Number(price).toLocaleString(
+    "es-ES",
+    {
+      style: "currency",
+      currency: "EUR",
+      maximumFractionDigits: 2,
+    }
+  );
 }
 
 function ProductCard({ product, liked, onFavorite, onOpen }) {
   const category = getCategory(product.category);
   const Icon = category?.icon || Package;
-  const condition = product.condition || "";
+  const condition = product.condition;
 
   return (
     <article className="product-card">
@@ -306,7 +346,7 @@ function ProductCard({ product, liked, onFavorite, onOpen }) {
         <div className="product-bottom">
           <strong>{formatPrice(product.price)}</strong>
           <span>
-            <MapPin size={12} /> {product.town}
+            <MapPin size={12} /> {product.city}
           </span>
         </div>
       </button>
@@ -314,7 +354,7 @@ function ProductCard({ product, liked, onFavorite, onOpen }) {
   );
 }
 
-const plazzoDemoAds = [
+const werboxDemoAds = [
   {
     id: "demo-1",
     headline: "Auriculares inalámbricos",
@@ -366,68 +406,104 @@ const plazzoDemoAds = [
 ];
 
 function SponsoredAdsCarousel() {
+  const [ads, setAds] = useState([]);
   const [page, setPage] = useState(0);
-  const pageAds = plazzoDemoAds.slice(page * 4, page * 4 + 4);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadAds() {
+      if (!supabase) return;
+
+      const { data, error } = await supabase
+        .from("home_carousel_items")
+        .select("id,title,image_url,destination_url,sort_order")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+
+      if (!mounted) return;
+      if (!error) setAds(data || []);
+    }
+
+    loadAds();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const totalPages = Math.ceil(ads.length / 4);
+  const pageAds = ads.slice(page * 4, page * 4 + 4);
+
+  useEffect(() => {
+    setPage(current => Math.min(current, Math.max(0, totalPages - 1)));
+  }, [totalPages]);
+
+  if (ads.length === 0) return null;
 
   return (
-    <section className="plazzo-sponsored-section" aria-label="Anuncios patrocinados">
-      <div className="plazzo-sponsored-track">
-        <button
-          type="button"
-          className="plazzo-sponsored-arrow"
-          aria-label="Página anterior de anuncios"
-          disabled={page === 0}
-          onClick={() => setPage(0)}
-        >
-          &#8249;
-        </button>
-
-        <div className="plazzo-sponsored-carousel">
-          {pageAds.map((ad) => (
+    <section className="werbox-sponsored-section" aria-label="Anuncios patrocinados">
+      <div className="werbox-sponsored-track">
+        <div className="werbox-sponsored-carousel">
+          {pageAds.map(ad => (
             <a
-              className="plazzo-sponsored-card"
+              className="werbox-sponsored-card"
               key={ad.id}
-              href={ad.destination_url}
-              aria-label={`Ver producto: ${ad.headline}`}
+              href={ad.destination_url || "#"}
+              aria-label={`Ver: ${ad.title || "Descubrir"}`}
             >
-              <div className="plazzo-sponsored-image-wrap">
+              <div className="werbox-sponsored-image-wrap">
                 <img
                   src={ad.image_url}
-                  alt={ad.headline}
-                  className="plazzo-sponsored-image"
+                  alt={ad.title || "Imagen destacada"}
+                  className="werbox-sponsored-image"
                   loading="lazy"
                 />
-                
               </div>
-              <div className="plazzo-sponsored-copy">
-                <h3>{ad.headline}</h3>
-                <span className="plazzo-sponsored-link">
-                  Descubrir <span aria-hidden="true">›</span>
-                </span>
+              <div className="werbox-sponsored-copy">
+                <h3>{ad.title || "Descubrir"}</h3>
+                <span className="werbox-sponsored-link">Descubrir ›</span>
               </div>
             </a>
           ))}
         </div>
 
-        <button
-          type="button"
-          className="plazzo-sponsored-arrow"
-          aria-label="Página siguiente de anuncios"
-          disabled={page === 1}
-          onClick={() => setPage(1)}
-        >
-          &#8250;
-        </button>
+        {totalPages > 1 && (
+          <div style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 12,
+            padding: "12px 0",
+          }}>
+            <button
+              type="button"
+              onClick={() => setPage(current => Math.max(0, current - 1))}
+              disabled={page === 0}
+              aria-label="Página anterior"
+            >
+              ‹
+            </button>
+            <span>{page + 1} / {totalPages}</span>
+            <button
+              type="button"
+              onClick={() => setPage(current => Math.min(totalPages - 1, current + 1))}
+              disabled={page >= totalPages - 1}
+              aria-label="Página siguiente"
+            >
+              ›
+            </button>
+          </div>
+        )}
       </div>
-
-      
     </section>
   );
 }
 export default function App() {
-  const [language, setLanguage] = useState("es");
+  const language = "es";
+  const [internalPage, setInternalPage] = useState(null);
   const [products, setProducts] = useState([]);
-  const [sponsoredAds, setSponsoredAds] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("");
   const [favorites, setFavorites] = useState([]);
@@ -436,17 +512,6 @@ export default function App() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [expandedCategory, setExpandedCategory] = useState("");
-  const menuSubcategories = {
-    "Hogar": ["Muebles", "Decoración", "Iluminación", "Textil y ropa de cama", "Cocina y menaje", "Jardín y terraza", "Organización y almacenaje"],
-    "Tecnología": ["Móviles y teléfonos", "Ordenadores", "Tablets", "Televisores y pantallas", "Audio y auriculares", "Fotografía", "Accesorios tecnológicos"],
-    "Moda": ["Ropa de mujer", "Ropa de hombre", "Calzado", "Bolsos y mochilas", "Relojes y joyería", "Accesorios de moda"],
-    "Deporte": ["Fitness y gimnasio", "Ciclismo", "Running", "Deportes de equipo", "Montaña y exterior", "Otros deportes"],
-    "Niños": ["Juguetes", "Bebé", "Ropa infantil", "Puericultura", "Juegos educativos", "Paseo y viaje"],
-    "Motor": ["Coches y accesorios", "Motocicletas", "Bicicletas y movilidad", "Accesorios de vehículo", "Herramientas de automóvil"],
-    "Electrodomésticos": ["Pequeños electrodomésticos", "Grandes electrodomésticos", "Aspiración y limpieza", "Cuidado personal", "Climatización"],
-    "Ocio y coleccionismo": ["Videojuegos y consolas", "Libros", "Música", "Películas", "Coleccionismo", "Manualidades y hobbies", "Instrumentos musicales"],
-    "Otros": ["Papelería", "Material de oficina", "Herramientas", "Mascotas", "Accesorios", "Otros productos"]
-  };
 
   const [maxPrice, setMaxPrice] = useState("");
   const [town, setTown] = useState("");
@@ -458,15 +523,21 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadMessage, setLoadMessage] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [sellStep, setSellStep] = useState(1);
+  const [selectedSubcategory, setSelectedSubcategory] = useState("");
   const [sellingGuideOpen, setSellingGuideOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [detailImageIndex, setDetailImageIndex] = useState(0);
+  const [detailQuantity, setDetailQuantity] = useState(1);
   const [ordersOpen, setOrdersOpen] = useState(false);
-  const [ordersSearch, setOrdersSearch] = useState("");
-  const [ordersTab, setOrdersTab] = useState("Pedidos");
-  const [ordersPeriod, setOrdersPeriod] = useState("3");
 
   const [publishing, setPublishing] = useState(false);
   const [notice, setNotice] = useState("");
+
+  const [imageFiles, setImageFiles] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
+  const [specifications, setSpecifications] = useState({});
+  const [documentFiles, setDocumentFiles] = useState({});
 
   const [form, setForm] = useState({
     title: "",
@@ -486,57 +557,287 @@ export default function App() {
 
   const t = translations[language];
 
+  const werboxSpecFields = [
+    // HOGAR
+    { category: "Hogar", key: "material", label: "Material", required: true },
+    { category: "Hogar", key: "dimensions", label: "Medidas (alto × ancho × fondo, cm)", required: true },
+    { category: "Hogar", key: "color", label: "Color" },
+    { category: "Hogar", key: "weight", label: "Peso (kg)", type: "number" },
+    { category: "Hogar", key: "assembly", label: "¿Requiere montaje?", type: "select", options: ["Sí", "No"] },
+    { category: "Hogar", key: "electrical", label: "¿Es eléctrico?", type: "select", options: ["Sí", "No"] },
+    { category: "Hogar", key: "voltage", label: "Voltaje", required: true, whenKey: "electrical", whenValue: "Sí" },
+    { category: "Hogar", key: "ce_mark", label: "Marcado CE", type: "select", options: ["Sí", "No"], required: true, whenKey: "electrical", whenValue: "Sí" },
+    { category: "Hogar", key: "safety_warnings", label: "Advertencias de seguridad" },
+
+    // TECNOLOGÍA
+    { category: "Tecnología", key: "model", label: "Modelo", required: true },
+    { category: "Tecnología", key: "ean_reference", label: "Referencia / EAN", required: true },
+    { category: "Tecnología", key: "warranty_months", label: "Garantía (meses)", type: "number", required: true },
+    { category: "Tecnología", key: "ce_mark", label: "Marcado CE", type: "select", options: ["Sí", "No"], required: true },
+    { category: "Tecnología", key: "voltage", label: "Voltaje" },
+    { category: "Tecnología", key: "charger", label: "Tipo de cargador incluido" },
+    { category: "Tecnología", key: "has_battery", label: "¿Lleva batería?", type: "select", options: ["Sí", "No"] },
+    { category: "Tecnología", key: "battery_type", label: "Tipo de batería", type: "select", options: ["Litio", "Otra"], required: true, whenKey: "has_battery", whenValue: "Sí" },
+    { category: "Tecnología", key: "battery_capacity", label: "Capacidad de batería (mAh)", type: "number", required: true, whenKey: "has_battery", whenValue: "Sí" },
+    { category: "Tecnología", key: "box_contents", label: "Contenido de la caja" },
+    { category: "Tecnología", key: "manual_language", label: "Idioma de las instrucciones" },
+    { category: "Tecnología", key: "proof_of_origin", label: "Factura o prueba de procedencia", type: "document", required: true },
+
+    // MODA
+    { category: "Moda", key: "gender", label: "Género", type: "select", options: ["Mujer", "Hombre", "Unisex", "Infantil"], required: true },
+    { category: "Moda", key: "size", label: "Talla", required: true },
+    { category: "Moda", key: "color", label: "Color", required: true },
+    { category: "Moda", key: "composition", label: "Composición y porcentaje de materiales", required: true },
+    { category: "Moda", key: "washing", label: "Instrucciones de lavado" },
+    { category: "Moda", key: "manufacturer_reference", label: "Referencia del fabricante", required: true },
+    { category: "Moda", key: "brand_authorization", label: "Autorización o factura del proveedor de marca", type: "document", required: true },
+    { category: "Moda", key: "is_jewelry", label: "¿Es reloj o joyería?", type: "select", options: ["Sí", "No"] },
+    { category: "Moda", key: "jewelry_material", label: "Material de la pieza", required: true, whenKey: "is_jewelry", whenValue: "Sí" },
+    { category: "Moda", key: "authenticity_certificate", label: "Certificado de autenticidad", type: "document", required: true, whenKey: "is_jewelry", whenValue: "Sí" },
+
+    // DEPORTE
+    { category: "Deporte", key: "sport_use", label: "Deporte o uso previsto", required: true },
+    { category: "Deporte", key: "model", label: "Modelo", required: true },
+    { category: "Deporte", key: "reference", label: "Referencia", required: true },
+    { category: "Deporte", key: "size", label: "Talla" },
+    { category: "Deporte", key: "material", label: "Material" },
+    { category: "Deporte", key: "weight", label: "Peso (kg)", type: "number" },
+    { category: "Deporte", key: "max_load", label: "Carga máxima (kg)", type: "number" },
+    { category: "Deporte", key: "is_protection", label: "¿Es casco, protección o equipo de escalada?", type: "select", options: ["Sí", "No"] },
+    { category: "Deporte", key: "homologation", label: "Norma de homologación", required: true, whenKey: "is_protection", whenValue: "Sí" },
+    { category: "Deporte", key: "ce_mark", label: "Marcado CE", type: "select", options: ["Sí", "No"], required: true, whenKey: "is_protection", whenValue: "Sí" },
+    { category: "Deporte", key: "is_electric", label: "¿Es eléctrico?", type: "select", options: ["Sí", "No"] },
+    { category: "Deporte", key: "voltage", label: "Voltaje", required: true, whenKey: "is_electric", whenValue: "Sí" },
+
+    // NIÑOS
+    { category: "Niños", key: "recommended_age", label: "Edad recomendada", required: true },
+    { category: "Niños", key: "max_weight", label: "Peso máximo soportado (kg)", type: "number" },
+    { category: "Niños", key: "ce_mark", label: "Marcado CE", type: "select", options: ["Sí", "No"], required: true },
+    { category: "Niños", key: "applicable_standard", label: "Norma aplicable", required: true },
+    { category: "Niños", key: "small_parts", label: "¿Contiene piezas pequeñas?", type: "select", options: ["Sí", "No"], required: true },
+    { category: "Niños", key: "materials", label: "Materiales", required: true },
+    { category: "Niños", key: "safety_warnings", label: "Advertencias de seguridad", required: true },
+    { category: "Niños", key: "manufacturer_address", label: "Dirección del fabricante", required: true },
+    { category: "Niños", key: "instruction_manual", label: "Manual de instrucciones", type: "document", required: true },
+    { category: "Niños", key: "is_car_seat", label: "¿Es silla de coche?", type: "select", options: ["Sí", "No"] },
+    { category: "Niños", key: "car_seat_approval", label: "Homologación ECE R44 o R129/i-Size", required: true, whenKey: "is_car_seat", whenValue: "Sí" },
+    { category: "Niños", key: "car_seat_group", label: "Grupo de silla", required: true, whenKey: "is_car_seat", whenValue: "Sí" },
+
+    // MOTOR
+    { category: "Motor", key: "oem_reference", label: "Referencia OEM", required: true },
+    { category: "Motor", key: "vehicle_brand", label: "Marca del vehículo compatible", required: true },
+    { category: "Motor", key: "vehicle_model_year", label: "Modelo y año del vehículo", required: true },
+    { category: "Motor", key: "warranty_months", label: "Garantía (meses)", type: "number", required: true },
+    { category: "Motor", key: "power", label: "Potencia" },
+    { category: "Motor", key: "voltage", label: "Voltaje" },
+    { category: "Motor", key: "safety_part", label: "¿Es pieza de seguridad (frenos, dirección, airbag o cinturón)?", type: "select", options: ["Sí", "No"] },
+    { category: "Motor", key: "approval_document", label: "Documento de homologación", type: "document", required: true, whenKey: "safety_part", whenValue: "Sí" },
+    { category: "Motor", key: "electric_mobility", label: "¿Es patinete o movilidad eléctrica?", type: "select", options: ["Sí", "No"] },
+    { category: "Motor", key: "max_speed", label: "Velocidad máxima", required: true, whenKey: "electric_mobility", whenValue: "Sí" },
+    { category: "Motor", key: "battery", label: "Tipo y características de batería", required: true, whenKey: "electric_mobility", whenValue: "Sí" },
+    { category: "Motor", key: "conformity_certificate", label: "Certificado de conformidad", type: "document", required: true, whenKey: "electric_mobility", whenValue: "Sí" },
+
+    // ELECTRODOMÉSTICOS
+    { category: "Electrodomésticos", key: "model", label: "Modelo", required: true },
+    { category: "Electrodomésticos", key: "ean_reference", label: "Referencia / EAN", required: true },
+    { category: "Electrodomésticos", key: "power_w", label: "Potencia (W)", type: "number", required: true },
+    { category: "Electrodomésticos", key: "voltage", label: "Voltaje", required: true },
+    { category: "Electrodomésticos", key: "energy_class", label: "Clase energética" },
+    { category: "Electrodomésticos", key: "ce_mark", label: "Marcado CE", type: "select", options: ["Sí", "No"], required: true },
+    { category: "Electrodomésticos", key: "warranty_months", label: "Garantía (meses)", type: "number", required: true },
+    { category: "Electrodomésticos", key: "dimensions", label: "Medidas" },
+    { category: "Electrodomésticos", key: "weight", label: "Peso (kg)", type: "number" },
+    { category: "Electrodomésticos", key: "spanish_manual", label: "Manual en español", type: "document", required: true },
+    { category: "Electrodomésticos", key: "safety_warnings", label: "Advertencias de uso para calefacción o climatización" },
+
+    // OCIO Y COLECCIONISMO
+    { category: "Ocio y coleccionismo", key: "product_type", label: "Tipo de producto", required: true },
+    { category: "Ocio y coleccionismo", key: "edition", label: "Edición o versión" },
+    { category: "Ocio y coleccionismo", key: "language", label: "Idioma" },
+    { category: "Ocio y coleccionismo", key: "platform", label: "Plataforma (videojuegos o consolas)", required: true, whenSubcategory: "Videojuegos y consolas" },
+    { category: "Ocio y coleccionismo", key: "pegi", label: "Clasificación PEGI", whenSubcategory: "Videojuegos y consolas" },
+    { category: "Ocio y coleccionismo", key: "author", label: "Autor", required: true, whenSubcategory: "Libros" },
+    { category: "Ocio y coleccionismo", key: "publisher", label: "Editorial", required: true, whenSubcategory: "Libros" },
+    { category: "Ocio y coleccionismo", key: "isbn", label: "ISBN", required: true, whenSubcategory: "Libros" },
+    { category: "Ocio y coleccionismo", key: "format", label: "Formato", required: true, whenSubcategory: "Música" },
+    { category: "Ocio y coleccionismo", key: "record_label", label: "Sello discográfico", whenSubcategory: "Música" },
+    { category: "Ocio y coleccionismo", key: "official_license", label: "Licencia oficial", type: "select", options: ["Sí", "No"], required: true, whenSubcategory: "Coleccionismo" },
+    { category: "Ocio y coleccionismo", key: "serial_number", label: "Número de serie", whenSubcategory: "Coleccionismo" },
+    { category: "Ocio y coleccionismo", key: "authenticity_certificate", label: "Certificado de autenticidad", type: "document", required: true, whenSubcategory: "Coleccionismo" },
+    { category: "Ocio y coleccionismo", key: "model", label: "Modelo del instrumento", required: true, whenSubcategory: "Instrumentos musicales" },
+
+    // OTROS
+    { category: "Otros", key: "intended_use", label: "Descripción detallada del uso", required: true },
+    { category: "Otros", key: "composition", label: "Composición o materiales", required: true },
+    { category: "Otros", key: "dimensions", label: "Medidas" },
+    { category: "Otros", key: "weight", label: "Peso (kg)", type: "number" },
+    { category: "Otros", key: "ce_if_applicable", label: "Marcado CE (si aplica)" },
+    { category: "Otros", key: "safety_warnings", label: "Advertencias de seguridad" },
+    { category: "Otros", key: "target_species", label: "Especie destinataria (si es para mascotas)", whenSubcategory: "Mascotas" },
+    { category: "Otros", key: "no_restricted_substances", label: "Confirmo que no contiene medicamentos ni sustancias restringidas", type: "select", options: ["Sí", "No"], required: true },
+    { category: "Otros", key: "not_prohibited", label: "Confirmo que no es un producto prohibido o regulado", type: "select", options: ["Sí", "No"], required: true },
+  ];
+
+  const visibleWerboxFields = werboxSpecFields.filter((field) =>
+    field.category === form.category &&
+    (!field.whenKey || specifications[field.whenKey] === field.whenValue) &&
+    (!field.whenSubcategory || selectedSubcategory === field.whenSubcategory)
+  );
+
+  const internalPages = {
+    about: ["Sobre Werbox", "Werbox es un marketplace que conecta a personas que buscan productos con quienes los ofrecen. Werbox actúa como intermediario y no vende inventario propio."],
+    how: ["Cómo funciona", "Explora los productos, consulta sus detalles y contacta con quien los vende. Antes de comprar, comprueba las condiciones, el precio y la entrega. Para vender, crea un anuncio con información veraz y espera a que se revise."],
+    jobs: ["Trabaja con nosotros", "Cuéntanos tu experiencia, tus habilidades y cómo te gustaría contribuir al desarrollo de Werbox."],
+    sustainability: ["Sostenibilidad", "Queremos facilitar el acceso a productos y fomentar decisiones de compra más conscientes. Trabajamos para mejorar la información y la experiencia de compra. No atribuimos a Werbox resultados ambientales que todavía no hayamos medido."],
+    contact: ["Contacto", "Envíanos tu consulta mediante el formulario. El envío quedará pendiente de conectar con un servicio seguro."],
+    collaboration: ["Colaboraciones y marcas", "¿Representas a una marca o empresa? Cuéntanos quiénes sois, qué colaboración proponéis y qué presupuesto tenéis previsto."],
+    sell: ["Vender en Werbox", "Para publicar un producto, utiliza el formulario de venta de Werbox. Necesitarás iniciar sesión. Los anuncios deben incluir información exacta y pasar el proceso de revisión."],
+    sellingGuide: ["Cómo empezar a vender", "1. Inicia sesión o crea tu cuenta. 2. Abre la opción Vender. 3. Añade título, categoría, precio, localidad, descripción e imágenes. 4. Completa la información de marca y envío que corresponda. 5. Envía el anuncio a revisión. La publicación no debe considerarse aprobada hasta que el sistema lo confirme."],
+    manageProducts: ["Gestionar mis productos", "Desde aquí podrás consultar tus anuncios, su estado de revisión y las opciones disponibles para modificarlos. La gestión completa de anuncios todavía debe conectarse."],
+    advertising: ["Publicidad y productos destacados", "Estamos preparando las opciones de promoción para marcas y vendedores. Las tarifas, la duración, las condiciones y el pago deberán mostrarse claramente antes de contratar una promoción. Actualmente no se puede contratar desde esta página."],
+    brand: ["Colaborar como marca o empresa", "Presenta tu empresa y la propuesta de colaboración mediante nuestro formulario."],
+    account: ["Mi cuenta", "Utiliza el acceso de la cabecera para registrarte o iniciar sesión sin salir de Werbox."],
+    orders: ["Mis compras y pedidos", "Consulta tus pedidos desde la opción Pedidos de la cabecera. El sistema de pedidos y pagos todavía está pendiente de completar."],
+    favorites: ["Mis favoritos", "Utiliza el icono de favoritos de la cabecera para ver los productos que has marcado."],
+    payments: ["Métodos de pago", "Werbox prevé utilizar Stripe para los pagos de la plataforma. Los métodos disponibles, el proceso de pago y cualquier función de tarjetas guardadas dependerán de la integración efectiva. No se afirma que los pagos estén ya operativos."],
+    shipping: ["Envíos y entregas", "Antes de confirmar una compra, será necesario conocer el método de entrega, el coste y los plazos aplicables. El cálculo automático de envío está pendiente de implementación."],
+    help: ["Centro de ayuda", "Encuentra información sobre las cuentas, la publicación de anuncios, las compras, los pagos y las entregas. Si necesitas ayuda, utiliza la página de Atención al cliente."],
+    support: ["Atención al cliente", "Describe tu consulta e indica cómo podemos responderte. El envío del formulario requiere conectar un canal seguro de atención."],
+    safePurchase: ["Compra segura", "Revisa la información del producto y las condiciones antes de pagar. Las medidas de seguridad y cualquier protección aplicable dependerán de las funciones efectivamente implementadas y de las condiciones de cada operación."],
+    returns: ["Devoluciones y reembolsos", "Las devoluciones y los reembolsos se regirán por la legislación aplicable y las condiciones que correspondan a cada operación. Esta información deberá completarse y revisarse legalmente antes de publicar una política definitiva."],
+    report: ["Denunciar un anuncio", "Puedes informar de anuncios sospechosos, productos prohibidos, datos engañosos o posibles fraudes. El formulario necesita una conexión segura para enviar y gestionar las denuncias."],
+    accessibility: ["Accesibilidad", "Queremos que Werbox pueda utilizarse con teclado, lectores de pantalla y distintos dispositivos. Si encuentras una barrera de acceso, descríbela para que podamos revisarla. El formulario de aviso necesita conexión segura."],
+    legal: ["Aviso legal", "Esta página deberá incluir la identidad y los datos legales del titular de Werbox, así como la información exigida por la normativa aplicable. Los datos del titular deben completarse antes de publicar el aviso."],
+    terms: ["Condiciones de uso", "Las condiciones deberán explicar el funcionamiento del marketplace, las obligaciones de compradores y vendedores, las reglas de los anuncios y las responsabilidades aplicables. El texto definitivo requiere revisión legal."],
+    privacy: ["Política de privacidad", "La política deberá explicar qué datos se recogen, para qué se utilizan, su base jurídica, los plazos de conservación, los destinatarios y cómo ejercer los derechos de protección de datos. Debe ajustarse a las operaciones reales de Werbox."],
+    cookies: ["Política de cookies", "La política deberá identificar las cookies y tecnologías utilizadas, sus finalidades, duración y proveedores, de acuerdo con la configuración real del sitio."],
+    cookieSettings: ["Configuración de cookies", "Los controles para aceptar, rechazar o configurar cookies no esenciales deben conectarse al sistema de consentimiento del sitio. Todavía no se puede afirmar que esta página cambie las preferencias efectivas."],
+    faq: ["Preguntas frecuentes", "Respuestas orientativas sobre el funcionamiento de Werbox. Las funciones que todavía no estén disponibles se indican expresamente."],
+    communityRules: ["Normas de la comunidad", "Las personas usuarias deben actuar de forma honesta, respetuosa y conforme a la ley. Estas normas deberán completarse y aplicarse mediante procedimientos de moderación."],
+    prohibitedItems: ["Productos prohibidos y propiedad intelectual", "No publiques artículos cuya venta esté prohibida por la ley, productos falsificados ni contenido que infrinja derechos de terceros. La lista definitiva debe adaptarse a la legislación aplicable y a las categorías admitidas en Werbox."],
+    reviews: ["Reseñas y valoraciones", "Las reseñas deben reflejar experiencias auténticas y no deben comprarse, manipularse ni utilizarse para acosar o engañar. La publicación y moderación de valoraciones dependerán de las funciones disponibles."],
+    commissions: ["Comisiones y tarifas", "Werbox no debe anunciar tarifas ni comisiones hasta que estén aprobadas y configuradas. Antes de confirmar una operación o promoción, deberán mostrarse claramente los importes aplicables y quién los paga."],
+    professionalSellers: ["Información para vendedores profesionales", "Los vendedores que actúen como profesionales deberán facilitar la información legal que corresponda. Los procesos de verificación, identificación y presentación de datos deben completarse antes de anunciar que están operativos."],
+    affiliate: ["Programa de afiliación", "El programa de afiliación está pendiente de definir. No se ofrecen actualmente comisiones, enlaces de seguimiento ni condiciones de participación desde esta página."],
+    sitemap: ["Mapa del sitio", "Desde el pie de página puedes acceder a la información de Werbox, las opciones para vender, las páginas de compras y cuenta, el centro de ayuda y la documentación legal."]
+  };
+
+  const internalPageDetails = {
+    faq: [
+      { title: "¿Necesito una cuenta?", text: "Puedes explorar los productos sin registrarte. Para utilizar las funciones de compra o venta que requieran una cuenta, deberás iniciar sesión." },
+      { title: "¿Cómo publico un producto?", text: "Inicia sesión, abre Vender, completa los datos del producto y envía el anuncio a revisión. No lo consideres aprobado hasta recibir una confirmación del sistema." },
+      { title: "¿Werbox vende los productos?", text: "Werbox funciona como marketplace intermediario y no vende inventario propio. Las condiciones concretas de cada operación deben mostrarse antes de contratar." },
+      { title: "¿Qué métodos de pago y entregas hay disponibles?", text: "Dependerán de las integraciones que estén activas. No introduzcas datos de pago fuera de un proceso de pago habilitado por la plataforma." },
+      { title: "¿Cómo puedo informar de un problema?", text: "Utiliza Atención al cliente o Denunciar un anuncio. Mientras los formularios no estén conectados a un servicio seguro, no se transmiten las solicitudes." }
+    ],
+    communityRules: [
+      { title: "Información honesta", text: "Describe el producto con precisión e indica su estado real, precio, características, defectos relevantes y condiciones de entrega." },
+      { title: "Respeto y seguridad", text: "No se permiten amenazas, acoso, discriminación, suplantación de identidad, fraude ni solicitudes de datos sensibles innecesarios." },
+      { title: "Reseñas auténticas", text: "No publiques valoraciones falsas, compradas, coordinadas para manipular la reputación ni que revelen información privada." },
+      { title: "Moderación", text: "Los anuncios pueden ser revisados y requerir correcciones. Las medidas aplicables deben comunicarse de acuerdo con las reglas y la normativa correspondiente." }
+    ],
+    prohibitedItems: [
+      { title: "Artículos ilegales o peligrosos", text: "No publiques productos cuya venta, distribución o posesión esté prohibida o restringida y no cumplas los requisitos legales aplicables." },
+      { title: "Falsificaciones y productos engañosos", text: "No publiques falsificaciones ni atribuyas a un producto una marca, origen, autenticidad o característica que no puedas justificar." },
+      { title: "Derechos de terceros", text: "Utiliza únicamente imágenes, marcas, textos y materiales para los que tengas autorización o derechos suficientes." },
+      { title: "Aplicación de las reglas", text: "Esta información es una guía inicial, no una lista legal exhaustiva. La política definitiva deberá concretar categorías prohibidas, restricciones y procedimiento de denuncia." }
+    ],
+    reviews: [
+      { title: "Experiencias reales", text: "Valora únicamente experiencias propias y describe los hechos de manera objetiva." },
+      { title: "Contenido permitido", text: "No publiques datos personales de terceros, amenazas, insultos, publicidad encubierta ni acusaciones que no puedas fundamentar." },
+      { title: "Revisión de contenido", text: "El procedimiento para denunciar, revisar o impugnar valoraciones debe publicarse cuando esté implementado." }
+    ],
+    commissions: [
+      { title: "Transparencia de precios", text: "Antes de confirmar una operación, deben conocerse el precio del producto, los gastos de envío y cualquier comisión o cargo aplicable." },
+      { title: "Tarifas pendientes", text: "Los porcentajes, importes, impuestos, responsables del pago y condiciones de devolución de tarifas están pendientes de aprobación y configuración. No se debe interpretar esta página como una oferta comercial vigente." },
+      { title: "Promociones", text: "Los productos destacados y la publicidad solo deberán contratarse cuando se muestren previamente el precio, la duración, el alcance y las condiciones." }
+    ],
+    professionalSellers: [
+      { title: "Identificación y transparencia", text: "Cuando corresponda legalmente, deberán recogerse y mostrarse los datos identificativos del vendedor profesional y la información exigida para sus ofertas." },
+      { title: "Obligaciones del vendedor", text: "Cada vendedor es responsable de cumplir las obligaciones que le correspondan en materia de información, fiscalidad, seguridad de producto, garantías y derechos de consumidores." },
+      { title: "Verificación pendiente", text: "Los documentos solicitados, las verificaciones y la forma de mostrar los datos deberán definirse antes de habilitar esta función." }
+    ],
+    affiliate: [
+      { title: "Estado del programa", text: "El programa no está habilitado por esta página. No se generan enlaces de afiliación ni derechos a comisión." },
+      { title: "Condiciones futuras", text: "Si se activa, Werbox deberá publicar los requisitos de participación, el método de seguimiento, la atribución de ventas, las comisiones, los pagos y las reglas publicitarias." }
+    ],
+    sitemap: [
+      { title: "Conócenos", text: "Sobre Werbox, Cómo funciona, Trabaja con nosotros, Sostenibilidad, Contacto y Colaboraciones." },
+      { title: "Vender", text: "Vender en Werbox, Cómo empezar a vender, Gestionar mis productos, Publicidad y productos destacados, y Vendedores profesionales." },
+      { title: "Compras y ayuda", text: "Mi cuenta, Mis compras y pedidos, Mis favoritos, Métodos de pago, Envíos y entregas, Preguntas frecuentes, Compra segura y Denunciar un anuncio." },
+      { title: "Legal y comunidad", text: "Aviso legal, Condiciones de uso, Política de privacidad, Política de cookies, Configuración de cookies, Normas de la comunidad y Productos prohibidos." }
+    ]
+  };
+
+  function navigatePage(page) {
+    setInternalPage(page);
+    setOrdersOpen(false);
+    setMenuOpen(false);
+    setSellingGuideOpen(false);
+    setModalOpen(false);
+    setSelectedProduct(null);
+    setNotice("");
+    window.scrollTo({ top: 0, behavior: "auto" });
+    window.history.replaceState(null, "", page ? `#pagina/${page}` : "#inicio");
+  }
+
+  function submitInternalForm(event) {
+    event.preventDefault();
+    setNotice("Este formulario todavía no envía datos. Falta conectar el envío seguro con el servidor.");
+  }
+
+
+
   useEffect(() => {
     loadProducts();
+    loadCategories();
   }, []);
+
+
   useEffect(() => {
-    let cancelled = false;
+    const openOrdersFromAccount = () => {
+      setOrdersOpen(true);
+      setMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
-    async function loadSponsoredAds() {
-      if (!supabase) return;
+    window.addEventListener("werbox:show-orders", openOrdersFromAccount);
+    return () =>
+      window.removeEventListener("werbox:show-orders", openOrdersFromAccount);
+  }, []);
 
-      const now = new Date().toISOString();
-
-      try {
-        const { data, error } = await supabase
-          .from("ad_creatives")
-          .select(`
-            id,
-            headline,
-            body,
-            image_url,
-            destination_url,
-            ad_campaigns!inner(
-              id,
-              placement_code,
-              status,
-              payment_status,
-              starts_at,
-              ends_at
-            )
-          `)
-          .eq("status", "approved")
-          .eq("ad_campaigns.status", "approved")
-          .eq("ad_campaigns.payment_status", "paid")
-          .eq("ad_campaigns.placement_code", "home_carousel")
-          .lte("ad_campaigns.starts_at", now)
-          .gte("ad_campaigns.ends_at", now);
-
-        if (error) throw error;
-        if (!cancelled) setSponsoredAds(data || []);
-      } catch (error) {
-        console.error("No se han podido cargar los anuncios de Werbox:", error.message);
-        if (!cancelled) setSponsoredAds([]);
-      }
+  async function loadCategories() {
+    if (!supabase) {
+      setCategories([]);
+      return;
     }
 
-    loadSponsoredAds();
+    try {
+      const { data, error } = await supabase
+        .from("product_categories")
+        .select("id,name,subcategories,sort_order")
+        .eq("active", true)
+        .order("sort_order", { ascending: true });
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+      if (error) {
+        console.error("Error cargando categorías de Werbox:", error);
+        setCategories([]);
+        return;
+      }
 
+      setCategories((data || []).map(category => ({
+        ...category,
+        icon: categoryIcons[category.name] || Package,
+        color: categoryColors[category.name] || "#EEEAE3",
+        subcategories: Array.isArray(category.subcategories)
+          ? category.subcategories
+          : [],
+      })));
+    } catch (error) {
+      console.error("Error cargando categorías de Werbox:", error);
+      setCategories([]);
+    }
+  }
 
   async function loadProducts() {
     setLoading(true);
@@ -549,20 +850,25 @@ export default function App() {
       return;
     }
 
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .order("created_at", { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,title,category,subcategory,price,city,condition,description,image_url,image_urls,brand,stock,specifications,video_urls,created_at")
+        .eq("status", "active")
+        .order("created_at", { ascending: false });
 
-    if (error) {
-      console.error("Error cargando anuncios:", error);
+      if (error) {
+        setProducts([]);
+        setLoadMessage(t.loadError);
+      } else {
+        setProducts(data || []);
+      }
+    } catch {
       setProducts([]);
       setLoadMessage(t.loadError);
-    } else {
-      setProducts(data || []);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   function toggleFavorite(id) {
@@ -592,7 +898,8 @@ export default function App() {
         [
           product.title,
           product.category,
-          product.town,
+          product.subcategory,
+          product.city,
           product.description,
         ]
           .filter(Boolean)
@@ -608,7 +915,7 @@ export default function App() {
 
     if (town.trim()) {
       result = result.filter((product) =>
-        String(product.town || "")
+        String(product.city || "")
           .toLowerCase()
           .includes(town.trim().toLowerCase())
       );
@@ -657,7 +964,11 @@ export default function App() {
     sort,
   ]);
 
-  function openSell() {
+  function requestAuthentication() {
+    window.dispatchEvent(new Event("werbox:auth-required"));
+  }
+
+  async function openSell() {
     setNotice("");
 
     if (!supabase) {
@@ -665,21 +976,195 @@ export default function App() {
       return;
     }
 
-    setModalOpen(true);
+    // Abrimos la pestaña durante el clic para evitar bloqueadores de ventanas.
+    const onboardingTab = window.open("about:blank", "_blank");
+
+    try {
+      const { data, error } = await supabase.auth.getUser();
+
+      if (error) {
+        onboardingTab?.close();
+        setNotice(t.publishError);
+        return;
+      }
+
+      if (!data.user) {
+        onboardingTab?.close();
+        setNotice(t.loginRequired);
+        requestAuthentication();
+        return;
+      }
+
+      const { data: vendor, error: vendorError } = await supabase
+        .from("vendor_profiles")
+        .select("is_active, seller_details")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (vendorError) throw vendorError;
+
+      const details = vendor?.seller_details || {};
+      const minorPending =
+        details.minor === true &&
+        details.guardian_verification !== "verified";
+
+      if (vendor?.is_active === true && !minorPending) {
+        onboardingTab?.close();
+        setSellStep(1);
+        setSelectedSubcategory("");
+        setForm((previous) => ({ ...previous, category: "" }));
+        setModalOpen(true);
+        return;
+      }
+
+      if (onboardingTab) {
+        onboardingTab.location.href = vendor
+          ? "/vendedores"
+          : "/vendedores/alta";
+      } else {
+        window.location.assign(vendor ? "/vendedores" : "/vendedores/alta");
+      }
+    } catch {
+      onboardingTab?.close();
+      setNotice(t.publishError);
+    }
+  }
+
+  async function openOrders() {
+    setNotice("");
+    if (!supabase) {
+      setNotice(t.setupError);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        setNotice(t.loadError);
+        return;
+      }
+      if (!data.user) {
+        setNotice(t.ordersLoginRequired);
+        requestAuthentication();
+        return;
+      }
+      setOrdersOpen(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setNotice(t.loadError);
+    }
+  }
+
+  function handleImageSelection(fileList) {
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    const accepted = [];
+
+    for (const file of incoming) {
+      if (!allowed.includes(file.type)) {
+        setNotice("Selecciona imágenes JPG, PNG o WebP.");
+        continue;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setNotice("Cada imagen puede ocupar como máximo 5 MB.");
+        continue;
+      }
+      accepted.push(file);
+    }
+
+    setImageFiles((current) => {
+      const combined = [...current, ...accepted];
+      if (combined.length > 8) {
+        setNotice("Puedes añadir un máximo de 8 imágenes por anuncio.");
+        return combined.slice(0, 8);
+      }
+      return combined;
+    });
+
+    setImagePreviews((current) => {
+      const combined = [...current, ...accepted.map((file) => URL.createObjectURL(file))];
+      return combined.slice(0, 8);
+    });
+
+    if (accepted.length) setNotice("");
+  }
+
+  function removeSelectedImage(index) {
+    setImagePreviews((current) => {
+      if (current[index]) URL.revokeObjectURL(current[index]);
+      return current.filter((_, i) => i !== index);
+    });
+    setImageFiles((current) => current.filter((_, i) => i !== index));
   }
 
   async function handleSell(event) {
     event.preventDefault();
     setNotice("");
 
-    if (!form.title.trim() || !form.category || !form.town.trim() ||
-        form.price === "" || !form.condition) {
-      setNotice(t.required);
+    if (
+      !form.title.trim() || !form.category ||
+      !form.town.trim() || form.price === "" ||
+      !form.description.trim() || !form.brand.trim() ||
+      !form.manufacturer.trim() || !form.country_of_origin.trim() ||
+      form.shipping_lead_time === "" || !form.legality_declaration ||
+      !form.stock || Number(form.stock) < 1
+    ) {
+      setNotice("Completa todos los datos generales obligatorios y acepta la declaración legal.");
       return;
     }
 
-    if (!Number.isFinite(Number(form.price)) || Number(form.price) < 0) {
+    if (imageFiles.length < 3) {
+      setNotice("Debes añadir al menos 3 fotografías reales del producto.");
+      return;
+    }
+
+    const missingSpec = visibleWerboxFields.find((field) => {
+      if (!field.required) return false;
+      if (field.type === "document") return !documentFiles[field.key];
+      return !String(specifications[field.key] ?? "").trim();
+    });
+
+    if (missingSpec) {
+      setNotice(`Completa el campo obligatorio: ${missingSpec.label}.`);
+      return;
+    }
+
+    const invalidDocument = Object.entries(documentFiles).find(([, file]) =>
+      file && (
+        !["application/pdf", "image/jpeg", "image/png"].includes(file.type) ||
+        file.size > 10 * 1024 * 1024
+      )
+    );
+
+    if (invalidDocument) {
+      setNotice("Los documentos deben ser PDF, JPG o PNG y no superar 10 MB.");
+      return;
+    }
+
+    if (!Number.isFinite(Number(form.price)) || Number(form.price) <= 0) {
       setNotice(t.minPrice);
+      return;
+    }
+
+    const packageFields = [
+      ["peso", form.weight_kg, 0],
+      ["largo", form.package_length_cm, 0],
+      ["ancho", form.package_width_cm, 0],
+      ["alto", form.package_height_cm, 0],
+    ];
+
+    const invalidPackageField = packageFields.find(([, value, minimum]) => {
+      if (value === "") return false;
+      const numericValue = Number(value);
+      return !Number.isFinite(numericValue) || numericValue < minimum;
+    });
+
+    if (invalidPackageField) {
+      setNotice(
+        `Completa correctamente el ${invalidPackageField[0]} del paquete.`
+      );
       return;
     }
 
@@ -694,27 +1179,90 @@ export default function App() {
       const { data: authData, error: authError } =
         await supabase.auth.getUser();
 
-      if (authError || !authData?.user) {
-        setNotice(t.loginRequired);
+      if (authError) {
+        setNotice(t.publishError);
         setPublishing(false);
         return;
       }
 
+      if (!authData?.user) {
+        setNotice(t.loginRequired);
+        requestAuthentication();
+        setPublishing(false);
+        return;
+      }
+
+      const uploadedImageUrls = [];
+
+      for (const file of imageFiles) {
+        const extension = {
+          "image/jpeg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp",
+        }[file.type];
+
+        const imagePath = `${authData.user.id}/${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+          .from("product-images")
+          .upload(imagePath, file, {
+            contentType: file.type,
+            upsert: false,
+          });
+
+        if (uploadError) {
+          setNotice(`No se ha podido subir una imagen: ${uploadError.message}`);
+          setPublishing(false);
+          return;
+        }
+
+        const { data: publicImage } = supabase.storage
+          .from("product-images")
+          .getPublicUrl(imagePath);
+
+        if (!publicImage?.publicUrl) {
+          setNotice("No se ha podido obtener la dirección de una imagen.");
+          setPublishing(false);
+          return;
+        }
+
+        uploadedImageUrls.push(publicImage.publicUrl);
+      }
+
+      const legacyImageUrl = form.image_url.trim() || null;
+      const allImageUrls = uploadedImageUrls.length
+        ? uploadedImageUrls
+        : (legacyImageUrl ? [legacyImageUrl] : []);
+
       const newProduct = {
+        id: crypto.randomUUID(),
         title: form.title.trim(),
         category: form.category,
         price: Number(form.price),
-        town: form.town.trim(),
-        condition: form.condition,
+        city: form.town.trim(),
+        condition: "Nuevo",
         description: form.description.trim(),
-        image_url: form.image_url.trim() || null,
-        brand: form.brand.trim() || null,
+        image_url: allImageUrls[0] || null,
+        image_urls: allImageUrls,
+        brand: form.brand.trim(),
+        manufacturer: form.manufacturer.trim(),
+        country_of_origin: form.country_of_origin.trim(),
+        shipping_lead_time: Number(form.shipping_lead_time),
+        legality_declaration: true,
+        legality_accepted_at: new Date().toISOString(),
+        specifications: Object.fromEntries(
+          Object.entries(specifications).filter(([, value]) =>
+            value !== "" && value !== null && value !== undefined
+          )
+        ),
         stock: Math.max(1, Math.floor(Number(form.stock) || 1)),
         weight_kg: form.weight_kg === "" ? null : Number(form.weight_kg),
         package_length_cm: form.package_length_cm === "" ? null : Number(form.package_length_cm),
         package_width_cm: form.package_width_cm === "" ? null : Number(form.package_width_cm),
         package_height_cm: form.package_height_cm === "" ? null : Number(form.package_height_cm),
-        user_id: authData.user.id,
+        seller_id: authData.user.id,
+        status: "pending_review",
+        moderation_status: "pending_review",
+        published_at: null,
       };
 
       const { error } = await supabase
@@ -722,11 +1270,93 @@ export default function App() {
         .insert(newProduct);
 
       if (error) {
-        console.error("Error publicando anuncio:", error);
-        setNotice(`${t.publishError} ${error.message}`);
+        setNotice(
+          `${t.publishError} ${error.message}` +
+          (error.code ? ` (${error.code})` : "")
+        );
         setPublishing(false);
         return;
       }
+
+      let documentNotice = "";
+      const uploadedDocuments = [];
+
+      for (const [documentType, file] of Object.entries(documentFiles)) {
+        if (!file) continue;
+
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const storagePath = `${authData.user.id}/${newProduct.id}/${crypto.randomUUID()}-${safeName}`;
+
+        const { error: documentUploadError } = await supabase.storage
+          .from("product-documents")
+          .upload(storagePath, file, {
+            contentType: file.type,
+            upsert: false,
+          });
+
+        if (documentUploadError) {
+          documentNotice = ` El producto se ha guardado, pero no se pudo subir el documento "${file.name}". Contacta con soporte antes de que se revise.`;
+          console.error("Error al subir documento:", documentUploadError);
+          break;
+        }
+
+        uploadedDocuments.push({
+          product_id: newProduct.id,
+          seller_id: authData.user.id,
+          document_type: documentType,
+          file_name: file.name,
+          storage_path: storagePath,
+          mime_type: file.type,
+          size_bytes: file.size,
+          review_status: "pending",
+        });
+      }
+
+      if (uploadedDocuments.length) {
+        const { error: documentRowsError } = await supabase
+          .from("product_documents")
+          .insert(uploadedDocuments);
+
+        if (documentRowsError) {
+          documentNotice = " Los archivos se han subido, pero no se pudieron registrar para revisión. Contacta con soporte.";
+          console.error("Error al registrar documentos:", documentRowsError);
+        }
+      }
+
+      let aiNotice = "";
+      try {
+        const { data: aiData, error: aiError } = await supabase.functions.invoke(
+          "review-product",
+          { body: { product_id: newProduct.id } }
+        );
+
+        if (aiError || !aiData?.success) {
+          aiNotice =
+            "El anuncio está guardado y pendiente de revisión. El análisis automático no se ha podido completar; el administrador podrá revisarlo manualmente. " +
+            (aiData?.error || aiError?.message || "");
+        } else {
+          const aiLabels = {
+            ready: "La IA ha completado las comprobaciones.",
+            review: "La IA recomienda revisar algunos datos.",
+            rejected: "La IA ha detectado posibles incidencias que revisará el administrador.",
+            error: "El análisis automático ha tenido un problema técnico."
+          };
+          aiNotice =
+            (aiLabels[aiData.ai_review_status] || "Análisis automático completado.") +
+            " El anuncio sigue pendiente de decisión del equipo de Werbox.";
+        }
+      } catch (aiError) {
+        console.error("No se pudo iniciar la revisión automática:", aiError);
+        aiNotice =
+          "El anuncio está guardado y pendiente de revisión manual. El análisis automático no se ha podido iniciar.";
+      }
+
+      imagePreviews.forEach((preview) => URL.revokeObjectURL(preview));
+      setImageFiles([]);
+      setImagePreviews([]);
+      setSpecifications({});
+      setDocumentFiles({});
+      setSelectedSubcategory("");
 
       setForm({
         title: "",
@@ -737,6 +1367,10 @@ export default function App() {
         description: "",
         image_url: "",
         brand: "",
+        manufacturer: "",
+        country_of_origin: "",
+        shipping_lead_time: "",
+        legality_declaration: false,
         stock: "1",
         weight_kg: "",
         package_length_cm: "",
@@ -745,11 +1379,12 @@ export default function App() {
       });
 
       setModalOpen(false);
-      setNotice(t.published);
+      setNotice((aiNotice || t.published) + documentNotice);
       await loadProducts();
     } catch (error) {
-      console.error(error);
-      setNotice(t.publishError);
+      setNotice(
+        `${t.publishError} ${error.message || "Error de conexión desconocido."}`
+      );
     }
 
     setPublishing(false);
@@ -803,14 +1438,21 @@ export default function App() {
 
   function openProduct(product) {
     setSelectedProduct(product);
+    setDetailImageIndex(0);
+    setDetailQuantity(1);
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
     <div className="app-shell">
       <header className="site-header">
-        <a className="brand" href="#inicio" aria-label="Werbox, inicio">
-          <span className="brand-mark">W</span>
-          <span>Werbox</span>
+        <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); navigatePage(null); }} aria-label="Werbox, inicio">
+          <img
+            className="brand-logo-image"
+            src="/werbox-logo.jpg"
+            alt="Werbox"
+          />
         </a>
 
         <div className="delivery-location">
@@ -847,7 +1489,7 @@ export default function App() {
             document.getElementById("explorar")?.scrollIntoView({ behavior: "smooth" });
           }}
         >
-          <label className="sr-only" htmlFor="plazzo-search">Buscar productos nuevos</label>
+          <label className="sr-only" htmlFor="werbox-search">Buscar productos nuevos</label>
           <select
             aria-label="Categoría de búsqueda"
             value={activeCategory}
@@ -859,7 +1501,7 @@ export default function App() {
             ))}
           </select>
           <input
-            id="plazzo-search"
+            id="werbox-search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar productos nuevos en Werbox"
@@ -884,30 +1526,17 @@ export default function App() {
             <span>{t.favorites}</span>
           </button>
 
-          <label className="language-picker plazzo-locale-picker">
-            <span className="sr-only">Idioma y región</span>
-            <span className="plazzo-locale-flag" aria-hidden="true">🇪🇸</span>
-            <select
-              value={language}
-              onChange={(event) => setLanguage(event.target.value)}
-              aria-label="Idioma"
-            >
-              <option value="es">ES</option>
-              <option value="ca">CA</option>
-            </select>
-            <ChevronDown size={14} />
-          </label>
 
           <AuthPanel />
 
           <button
             type="button"
-            className="plazzo-orders-button"
-            onClick={() => { setOrdersOpen(true); setOrdersTab("Pedidos"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            className="werbox-orders-button"
+            onClick={openOrders}
             aria-label="Pedidos"
           >
             <PackageCheck size={19} />
-            <span className="plazzo-header-label">
+            <span className="werbox-header-label">
               <small>Consulta tus</small>
               <strong>Pedidos</strong>
             </span>
@@ -915,13 +1544,12 @@ export default function App() {
 
           <button
             type="button"
-            className="plazzo-cart-button"
-            onClick={() => window.alert("Tu cesta está vacía.")}
-            aria-label="Cesta, 0 productos"
+            className="werbox-cart-button"
+            onClick={() => setNotice(t.cartPending)}
+            aria-label="Cesta, pendiente de implementación"
           >
-            <span className="plazzo-cart-icon">
+            <span className="werbox-cart-icon">
               <ShoppingCart size={23} />
-              <span className="plazzo-cart-count">0</span>
             </span>
             <strong>Cesta</strong>
           </button>
@@ -940,14 +1568,14 @@ export default function App() {
         )}
       </header>
 
-      {!ordersOpen && (
+      {!ordersOpen && !internalPage && !selectedProduct && (
         <>
       <nav className="market-nav" aria-label="Categorías principales">
         <button
           type="button"
           className="market-nav-all"
           aria-expanded={menuOpen}
-          aria-controls="plazzo-drawer"
+          aria-controls="werbox-drawer"
           onClick={() => setMenuOpen(true)}
         >☰ Todo</button>
         <a href="#explorar" onClick={() => { setActiveCategory(""); setSort("recent"); }}>Novedades</a>
@@ -968,23 +1596,23 @@ export default function App() {
 
 
       {menuOpen && (
-        <div className="plazzo-drawer-layer">
+        <div className="werbox-drawer-layer">
           <button
             type="button"
-            className="plazzo-drawer-backdrop"
+            className="werbox-drawer-backdrop"
             aria-label="Cerrar menú"
             onClick={() => setMenuOpen(false)}
           />
           <aside
-            className="plazzo-drawer"
-            id="plazzo-drawer"
+            className="werbox-drawer"
+            id="werbox-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Menú principal de Werbox"
           >
-            <div className="plazzo-drawer-header">
-              <div className="plazzo-drawer-greeting">
-                <span className="plazzo-drawer-greeting-icon">W</span>
+            <div className="werbox-drawer-header">
+              <div className="werbox-drawer-greeting">
+                <span className="werbox-drawer-greeting-icon">W</span>
                 <div>
                   <strong>Hola, bienvenido a Werbox</strong>
                   <span>Descubre productos nuevos</span>
@@ -992,16 +1620,16 @@ export default function App() {
               </div>
               <button
                 type="button"
-                className="plazzo-drawer-close"
+                className="werbox-drawer-close"
                 aria-label="Cerrar menú"
                 onClick={() => setMenuOpen(false)}
               >×</button>
             </div>
 
-            <div className="plazzo-drawer-content">
-              <section className="plazzo-drawer-section">
+            <div className="werbox-drawer-content">
+              <section className="werbox-drawer-section">
                 <h3>Tendencias</h3>
-                <button type="button" className="plazzo-drawer-link"
+                <button type="button" className="werbox-drawer-link"
                   onClick={() => {
                     setActiveCategory("");
                     setSearch("");
@@ -1012,7 +1640,7 @@ export default function App() {
                   }}>
                   Últimas novedades <span>›</span>
                 </button>
-                <button type="button" className="plazzo-drawer-link"
+                <button type="button" className="werbox-drawer-link"
                   onClick={() => {
                     setActiveCategory("");
                     setSearch("");
@@ -1022,7 +1650,7 @@ export default function App() {
                   }}>
                   Explorar todos los productos <span>›</span>
                 </button>
-                <button type="button" className="plazzo-drawer-link"
+                <button type="button" className="werbox-drawer-link"
                   onClick={() => {
                     setMenuOpen(false);
                     openSell();
@@ -1030,7 +1658,7 @@ export default function App() {
                   Vender en Werbox <span>›</span>
                 </button>
 
-                <button type="button" className="plazzo-drawer-link"
+                <button type="button" className="werbox-drawer-link"
                   onClick={() => {
                     setMenuOpen(false);
                     setSellingGuideOpen(true);
@@ -1039,9 +1667,9 @@ export default function App() {
                 </button>
               </section>
 
-              <section className="plazzo-drawer-section">
+              <section className="werbox-drawer-section">
                 <h3>Comprar por departamento</h3>
-                <button type="button" className="plazzo-drawer-link plazzo-drawer-all"
+                <button type="button" className="werbox-drawer-link werbox-drawer-all"
                   onClick={() => {
                     setActiveCategory("");
                     setSearch("");
@@ -1053,21 +1681,21 @@ export default function App() {
                 </button>
 
                 {categories.map(({name, icon: Icon}) => (
-                  <div className="plazzo-drawer-category" key={name}>
+                  <div className="werbox-drawer-category" key={name}>
                     <button
                       type="button"
-                      className={`plazzo-drawer-category-toggle ${activeCategory === name ? "is-active" : ""}`}
+                      className={`werbox-drawer-category-toggle ${activeCategory === name ? "is-active" : ""}`}
                       aria-expanded={expandedCategory === name}
                       onClick={() => setExpandedCategory(current => current === name ? "" : name)}
                     >
-                      <span className="plazzo-drawer-category-name">
+                      <span className="werbox-drawer-category-name">
                         <Icon size={19} strokeWidth={1.7} />
                         {name}
                       </span>
-                      <span className={`plazzo-drawer-chevron ${expandedCategory === name ? "is-open" : ""}`}>⌄</span>
+                      <span className={`werbox-drawer-chevron ${expandedCategory === name ? "is-open" : ""}`}>⌄</span>
                     </button>
                     {expandedCategory === name && (
-                      <div className="plazzo-drawer-subcategories">
+                      <div className="werbox-drawer-subcategories">
                         <button type="button" onClick={() => {
                           setActiveCategory(name);
                           setSearch("");
@@ -1075,7 +1703,7 @@ export default function App() {
                           setMenuOpen(false);
                           document.getElementById("explorar")?.scrollIntoView({behavior:"smooth"});
                         }}>Ver todo en {name}</button>
-                        {(menuSubcategories[name] || []).map(subcategory => (
+                        {(categories.find(category => category.name === name)?.subcategories || []).map(subcategory => (
                           <button type="button" key={subcategory} onClick={() => {
                             setActiveCategory(name);
                             setSearch(subcategory);
@@ -1090,30 +1718,23 @@ export default function App() {
                 ))}
               </section>
 
-              <section className="plazzo-drawer-section">
+              <section className="werbox-drawer-section">
                 <h3>Ayuda y ajustes</h3>
-                <div className="plazzo-drawer-account">
+                <div className="werbox-drawer-account">
                   <strong>Mi cuenta</strong>
                   <p>Inicia sesión o crea tu cuenta de Werbox.</p>
                   <AuthPanel />
                 </div>
-                <div className="plazzo-drawer-setting">
-                  <span>Idioma</span>
-                  <select value={language} onChange={event => setLanguage(event.target.value)} aria-label="Idioma">
-                    <option value="es">Español</option>
-                    <option value="ca">Català</option>
-                  </select>
-                </div>
-                <div className="plazzo-drawer-setting">
+                <div className="werbox-drawer-setting">
                   <span>País o región</span><strong>España</strong>
                 </div>
-                <div className="plazzo-drawer-setting">
+                <div className="werbox-drawer-setting">
                   <span>Moneda</span><strong>EUR (€)</strong>
                 </div>
-                <button type="button" className="plazzo-drawer-link"
+                <button type="button" className="werbox-drawer-link"
                   onClick={() => {
                     setMenuOpen(false);
-                    window.location.href = "mailto:soporte@plazzo.es?subject=Ayuda%20con%20Werbox";
+                    window.location.href = "mailto:soporte@werbox.es?subject=Ayuda%20con%20Werbox";
                   }}>
                   Atención al cliente <span>›</span>
                 </button>
@@ -1230,19 +1851,260 @@ export default function App() {
         </>
       )}
 
-      <footer className="site-footer">
-        <a
-          href="#inicio"
-          className="brand footer-brand"
-          style={{ textDecoration: "none", color: "inherit" }}
-        >
-          <span className="brand-mark">W</span>
-          <span>Werbox</span>
-        </a>
 
-        <p>{t.footer}</p>
-        <span className="footer-note">© {new Date().getFullYear()} Werbox</span>
+      {internalPage && internalPages[internalPage] && (
+        <main className="werbox-internal-page">
+          <button
+            type="button"
+            className="werbox-internal-back"
+            onClick={() => navigatePage(null)}
+          >
+            ← Volver al inicio
+          </button>
+
+          <article className="werbox-internal-card">
+            <span className="section-kicker">WERBOX</span>
+            <h1>{internalPages[internalPage][0]}</h1>
+            <p className="werbox-internal-intro">{internalPages[internalPage][1]}</p>
+
+            {internalPageDetails[internalPage] && (
+              <div className="werbox-internal-details">
+                {internalPageDetails[internalPage].map((section) => (
+                  <section key={section.title}>
+                    <h2>{section.title}</h2>
+                    <p>{section.text}</p>
+                  </section>
+                ))}
+              </div>
+            )}
+
+            {["jobs", "contact", "collaboration", "brand", "support", "report", "accessibility"].includes(internalPage) && (
+              <form className="werbox-internal-form" onSubmit={submitInternalForm}>
+                {["collaboration", "brand"].includes(internalPage) && (
+                  <>
+                    <label>Nombre de la marca o empresa
+                      <input name="company" required autoComplete="organization" />
+                    </label>
+                    <label>Persona de contacto
+                      <input name="contactPerson" required autoComplete="name" />
+                    </label>
+                    <label>Web de la empresa
+                      <input name="website" type="url" placeholder="https://" />
+                    </label>
+                    <label>Tipo de colaboración
+                      <select name="collaborationType" required defaultValue="">
+                        <option value="" disabled>Selecciona una opción</option>
+                        <option>Publicidad</option>
+                        <option>Productos destacados</option>
+                        <option>Colaboración comercial</option>
+                        <option>Inversión</option>
+                        <option>Otra propuesta</option>
+                      </select>
+                    </label>
+                    <label>Presupuesto o inversión prevista
+                      <input name="budget" placeholder="Indica importe y moneda, si corresponde" />
+                    </label>
+                  </>
+                )}
+
+                {internalPage === "jobs" && (
+                  <>
+                    <label>Experiencia y habilidades
+                      <textarea name="experience" rows="4" required />
+                    </label>
+                    <label>¿Cómo te gustaría contribuir?
+                      <textarea name="contribution" rows="4" required />
+                    </label>
+                  </>
+                )}
+
+                {internalPage === "report" && (
+                  <>
+                    <label>Enlace o identificador del anuncio
+                      <input name="listing" required />
+                    </label>
+                    <label>Motivo de la denuncia
+                      <select name="reason" required defaultValue="">
+                        <option value="" disabled>Selecciona un motivo</option>
+                        <option>Posible fraude</option>
+                        <option>Producto prohibido</option>
+                        <option>Información engañosa</option>
+                        <option>Otro motivo</option>
+                      </select>
+                    </label>
+                  </>
+                )}
+
+                {internalPage === "accessibility" && (
+                  <label>Describe la barrera de accesibilidad
+                    <textarea name="barrier" rows="4" required />
+                  </label>
+                )}
+
+                {["contact", "support"].includes(internalPage) && (
+                  <label>Motivo de la consulta
+                    <select name="reason" required defaultValue="">
+                      <option value="" disabled>Selecciona un motivo</option>
+                      <option>Cuenta y acceso</option>
+                      <option>Compra o pedido</option>
+                      <option>Venta o anuncio</option>
+                      <option>Pagos o entregas</option>
+                      <option>Privacidad</option>
+                      <option>Otro motivo</option>
+                    </select>
+                  </label>
+                )}
+
+                <label>Nombre
+                  <input name="name" autoComplete="name" required />
+                </label>
+                <label>Correo electrónico de respuesta
+                  <input name="email" type="email" autoComplete="email" required />
+                </label>
+                {["collaboration", "brand"].includes(internalPage) && (
+                  <label>Propuesta y detalles
+                    <textarea name="proposal" rows="5" required />
+                  </label>
+                )}
+                {!["jobs", "accessibility"].includes(internalPage) && (
+                  <label>Mensaje
+                    <textarea name="message" rows="5" required />
+                  </label>
+                )}
+                <button type="submit" className="button button-primary">
+                  Preparar solicitud
+                </button>
+                <p className="werbox-form-disclaimer">
+                  El formulario aún no transmite ni almacena los datos. No incluyas información confidencial.
+                </p>
+                {notice && <p className="werbox-form-notice" role="status">{notice}</p>}
+              </form>
+            )}
+
+            {internalPage === "sell" && (
+              <button type="button" className="button button-primary" onClick={openSell}>
+                Abrir formulario de venta
+              </button>
+            )}
+            {internalPage === "sellingGuide" && (
+              <button type="button" className="button button-primary" onClick={() => navigatePage("sell")}>
+                Ir a vender
+              </button>
+            )}
+            {internalPage === "account" && (
+              <p>Usa el acceso de cuenta de la cabecera para iniciar sesión o registrarte.</p>
+            )}
+            {internalPage === "orders" && (
+              <button type="button" className="button button-primary" onClick={openOrders}>
+                Consultar mis pedidos
+              </button>
+            )}
+            {internalPage === "favorites" && (
+              <button type="button" className="button button-primary" onClick={() => {
+                setFavoritesOnly(true);
+                navigatePage(null);
+              }}>
+                Ver mis favoritos
+              </button>
+            )}
+            {internalPage === "manageProducts" && (
+              <button type="button" className="button button-primary" onClick={openSell}>
+                Publicar un producto
+              </button>
+            )}
+            {internalPage === "help" && (
+              <button type="button" className="button button-primary" onClick={() => navigatePage("support")}>
+                Contactar con atención al cliente
+              </button>
+            )}
+          </article>
+        </main>
+      )}
+
+
+      {!selectedProduct && (
+      <footer className="site-footer">
+        <button
+          type="button"
+          className="footer-back-top"
+          onClick={() => internalPage ? navigatePage(null) : window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          {internalPage ? "Volver al inicio" : "Volver arriba"}
+        </button>
+
+        <div className="footer-main">
+          <div className="footer-brand-column">
+            <button type="button" className="brand footer-brand" onClick={() => navigatePage(null)}>
+              <img
+                className="brand-logo-image footer-logo-image"
+                src="/werbox-logo.jpg"
+                alt="Werbox"
+              />
+            </button>
+            <p>{t.footer}</p>
+            <span className="footer-local-note">Un mercado para descubrir, vender y conectar.</span>
+          </div>
+
+          <div className="footer-links-column">
+            <h3>Conócenos</h3>
+            <button onClick={() => navigatePage("about")}>Sobre Werbox</button>
+            <button onClick={() => navigatePage("how")}>Cómo funciona</button>
+            <button onClick={() => navigatePage("jobs")}>Trabaja con nosotros</button>
+            <button onClick={() => navigatePage("sustainability")}>Sostenibilidad</button>
+            <button onClick={() => navigatePage("contact")}>Contacto</button>
+            <button onClick={() => navigatePage("collaboration")}>Colaboraciones</button>
+          </div>
+
+          <div className="footer-links-column">
+            <h3>Gana dinero con Werbox</h3>
+            <button onClick={() => navigatePage("sell")}>Vender en Werbox</button>
+            <button onClick={() => navigatePage("sellingGuide")}>Cómo empezar a vender</button>
+            <button onClick={() => navigatePage("manageProducts")}>Gestionar mis productos</button>
+            <button onClick={() => navigatePage("advertising")}>Publicidad y productos destacados</button>
+            <button onClick={() => navigatePage("brand")}>Colaborar como marca o empresa</button>
+          </div>
+
+          <div className="footer-links-column">
+            <h3>Compras y cuenta</h3>
+            <button onClick={() => navigatePage("account")}>Mi cuenta</button>
+            <button onClick={() => navigatePage("orders")}>Mis compras y pedidos</button>
+            <button onClick={() => navigatePage("favorites")}>Mis favoritos</button>
+            <button onClick={() => navigatePage("payments")}>Métodos de pago</button>
+            <button onClick={() => navigatePage("shipping")}>Envíos y entregas</button>
+          </div>
+
+          <div className="footer-links-column">
+            <h3>Ayuda y seguridad</h3>
+            <button onClick={() => navigatePage("help")}>Centro de ayuda</button>
+            <button onClick={() => navigatePage("support")}>Atención al cliente</button>
+            <button onClick={() => navigatePage("safePurchase")}>Compra segura</button>
+            <button onClick={() => navigatePage("returns")}>Devoluciones y reembolsos</button>
+            <button onClick={() => navigatePage("report")}>Denunciar un anuncio</button>
+            <button onClick={() => navigatePage("accessibility")}>Accesibilidad</button>
+            <button onClick={() => navigatePage("faq")}>Preguntas frecuentes</button>
+            <button onClick={() => navigatePage("communityRules")}>Normas de la comunidad</button>
+            <button onClick={() => navigatePage("prohibitedItems")}>Productos prohibidos</button>
+            <button onClick={() => navigatePage("reviews")}>Reseñas y valoraciones</button>
+            <button onClick={() => navigatePage("professionalSellers")}>Vendedores profesionales</button>
+            <button onClick={() => navigatePage("commissions")}>Comisiones y tarifas</button>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <button type="button" className="footer-bottom-brand" onClick={() => navigatePage(null)}>Werbox</button>
+          <div className="footer-legal-links">
+            <button onClick={() => navigatePage("legal")}>Aviso legal</button>
+            <button onClick={() => navigatePage("terms")}>Condiciones de uso</button>
+            <button onClick={() => navigatePage("privacy")}>Política de privacidad</button>
+            <button onClick={() => navigatePage("cookies")}>Política de cookies</button>
+            <button onClick={() => navigatePage("cookieSettings")}>Configuración de cookies</button>
+            <button onClick={() => navigatePage("affiliate")}>Programa de afiliación</button>
+            <button onClick={() => navigatePage("sitemap")}>Mapa del sitio</button>
+          </div>
+          <span className="footer-note">© {new Date().getFullYear()} Werbox</span>
+        </div>
       </footer>
+      )}
 
       {sellingGuideOpen && (
         <div
@@ -1255,7 +2117,7 @@ export default function App() {
           }}
         >
           <section
-            className="sell-modal plazzo-selling-guide"
+            className="sell-modal werbox-selling-guide"
             role="dialog"
             aria-modal="true"
             aria-labelledby="selling-guide-title"
@@ -1276,9 +2138,9 @@ export default function App() {
               </button>
             </div>
 
-            <div className="plazzo-selling-guide-content">
-              <div className="plazzo-guide-step">
-                <span className="plazzo-guide-number">1</span>
+            <div className="werbox-selling-guide-content">
+              <div className="werbox-guide-step">
+                <span className="werbox-guide-number">1</span>
                 <div>
                   <h3>Entra en la opción de venta</h3>
                   <p>
@@ -1288,8 +2150,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="plazzo-guide-step">
-                <span className="plazzo-guide-number">2</span>
+              <div className="werbox-guide-step">
+                <span className="werbox-guide-number">2</span>
                 <div>
                   <h3>Inicia sesión o regístrate</h3>
                   <p>
@@ -1299,8 +2161,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="plazzo-guide-step">
-                <span className="plazzo-guide-number">3</span>
+              <div className="werbox-guide-step">
+                <span className="werbox-guide-number">3</span>
                 <div>
                   <h3>Completa la información del producto</h3>
                   <p>
@@ -1311,8 +2173,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="plazzo-guide-step">
-                <span className="plazzo-guide-number">4</span>
+              <div className="werbox-guide-step">
+                <span className="werbox-guide-number">4</span>
                 <div>
                   <h3>Envía tu anuncio a revisión</h3>
                   <p>
@@ -1323,8 +2185,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="plazzo-guide-step">
-                <span className="plazzo-guide-number">5</span>
+              <div className="werbox-guide-step">
+                <span className="werbox-guide-number">5</span>
                 <div>
                   <h3>Gestiona tus ventas</h3>
                   <p>
@@ -1334,7 +2196,7 @@ export default function App() {
                 </div>
               </div>
 
-              <p className="plazzo-guide-note">
+              <p className="werbox-guide-note">
                 Publicar en Werbox no tiene comisión por venta.
               </p>
             </div>
@@ -1394,6 +2256,58 @@ export default function App() {
             </div>
 
             <form className="sell-form" onSubmit={handleSell}>
+
+              {sellStep === 1 && (
+                <div className="werbox-category-step">
+                  <div className="werbox-step-heading">
+                    <span className="section-kicker">PASO 1 DE 2</span>
+                    <h3>¿Qué producto quieres vender?</h3>
+                    <p>Selecciona la categoría de tu producto.</p>
+                  </div>
+
+                  <div className="werbox-category-picker">
+                    {categories.map((item) => {
+                      const CategoryIcon = item.icon || Package;
+                      return (
+                        <button
+                          type="button"
+                          key={item.id || item.name}
+                          className={`werbox-category-option ${form.category === item.name ? "is-selected" : ""}`}
+                          onClick={() => {
+                            setForm((previous) => ({
+                              ...previous,
+                              category: item.name,
+                            }));
+                            setSelectedSubcategory("");
+                          }}
+                        >
+                          <CategoryIcon size={22} />
+                          <span>{item.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+
+                  <div className="werbox-step-actions">
+                    <button
+                      type="button"
+                      className="button button-primary"
+                      disabled={!form.category}
+                      onClick={() => {
+                        setNotice("");
+                        setSellStep(2);
+                      }}
+                    >
+                      Seguir la publicación
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {sellStep === 2 && (
+                <>
+
               <label>
                 {t.productTitle} *
                 <input
@@ -1409,21 +2323,10 @@ export default function App() {
 
               <div className="form-row">
                 <label>
-                  {t.category} *
-                  <select
-                    required
-                    value={form.category}
-                    onChange={(event) =>
-                      setForm({ ...form, category: event.target.value })
-                    }
-                  >
-                    <option value="">{t.selectCategory}</option>
-                    {categories.map((item) => (
-                      <option key={item.name} value={item.name}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
+                  Categoría
+                  <div className="werbox-selected-category">
+                    <strong>{form.category}</strong>
+                  </div>
                 </label>
 
                 <label>
@@ -1478,11 +2381,12 @@ export default function App() {
                 </label>
               </div>
 
-              <p className="section-kicker">DATOS DEL PAQUETE (OPCIONALES)</p>
+              <p className="section-kicker">DATOS DEL PAQUETE (OBLIGATORIOS)</p>
               <div className="form-row">
                 <label>
-                  Peso (kg)
+                  Peso (kg) *
                   <input
+                    required
                     type="number"
                     min="0.01"
                     step="0.01"
@@ -1492,8 +2396,9 @@ export default function App() {
                   />
                 </label>
                 <label>
-                  Largo (cm)
+                  Largo (cm) *
                   <input
+                    required
                     type="number"
                     min="1"
                     step="0.1"
@@ -1505,8 +2410,9 @@ export default function App() {
               </div>
               <div className="form-row">
                 <label>
-                  Ancho (cm)
+                  Ancho (cm) *
                   <input
+                    required
                     type="number"
                     min="1"
                     step="0.1"
@@ -1516,8 +2422,9 @@ export default function App() {
                   />
                 </label>
                 <label>
-                  Alto (cm)
+                  Alto (cm) *
                   <input
+                    required
                     type="number"
                     min="1"
                     step="0.1"
@@ -1528,20 +2435,6 @@ export default function App() {
                 </label>
               </div>
 
-              <label>
-                {t.productCondition} *
-                <select
-                  required
-                  value={form.condition}
-                  onChange={(event) =>
-                    setForm({ ...form, condition: event.target.value })
-                  }
-                >
-                  {conditions.map((item) => (
-                    <option key={item} value={item}>{item}</option>
-                  ))}
-                </select>
-              </label>
 
               <div className="new-product-warning" role="note">
                 <strong>Importante: solo productos nuevos</strong>
@@ -1569,25 +2462,148 @@ export default function App() {
                 />
               </label>
 
-              <label>
-                <span className="form-label-with-icon">
-                  <ImageIcon size={15} /> {t.imageUrl}
-                </span>
+              <div className="form-row">
+                <label>
+                  Fabricante *
+                  <input required value={form.manufacturer || ""} onChange={(e) => setForm({ ...form, manufacturer: e.target.value })} />
+                </label>
+                <label>
+                  País de origen *
+                  <input required value={form.country_of_origin || ""} onChange={(e) => setForm({ ...form, country_of_origin: e.target.value })} placeholder="España" />
+                </label>
+              </div>
+
+              <div className="form-row">
+                <label>
+                  Plazo de envío (días) *
+                  <input required type="number" min="1" step="1" value={form.shipping_lead_time || ""} onChange={(e) => setForm({ ...form, shipping_lead_time: e.target.value })} />
+                </label>
+                <label>
+                  Marca *
+                  <input required maxLength={100} value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} placeholder="Marca del producto" />
+                </label>
+              </div>
+
+              <div className="werbox-specifications">
+                <p className="section-kicker">ESPECIFICACIONES DEL PRODUCTO</p>
+                {visibleWerboxFields.map((field) => (
+                  <label key={field.key}>
+                    {field.label}{field.required ? " *" : ""}
+                    {field.type === "document" ? (
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                        required={Boolean(field.required)}
+                        onChange={(e) => setDocumentFiles((current) => ({
+                          ...current,
+                          [field.key]: e.target.files?.[0] || null
+                        }))}
+                      />
+                    ) : field.type === "select" ? (
+                      <select
+                        required={Boolean(field.required)}
+                        value={specifications[field.key] || ""}
+                        onChange={(e) => setSpecifications((current) => ({
+                          ...current,
+                          [field.key]: e.target.value
+                        }))}
+                      >
+                        <option value="">Selecciona una opción</option>
+                        {(field.options || []).map((option) => (
+                          <option key={option} value={option}>{option}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type={field.type === "number" ? "number" : "text"}
+                        min={field.type === "number" ? "0" : undefined}
+                        required={Boolean(field.required)}
+                        value={specifications[field.key] || ""}
+                        onChange={(e) => setSpecifications((current) => ({
+                          ...current,
+                          [field.key]: e.target.value
+                        }))}
+                      />
+                    )}
+                  </label>
+                ))}
+              </div>
+
+              <label className="werbox-legality-declaration">
                 <input
-                  type="url"
-                  value={form.image_url}
-                  onChange={(event) =>
-                    setForm({ ...form, image_url: event.target.value })
-                  }
-                  placeholder={t.imagePlaceholder}
+                  type="checkbox"
+                  required
+                  checked={Boolean(form.legality_declaration)}
+                  onChange={(e) => setForm({ ...form, legality_declaration: e.target.checked })}
                 />
+                Declaro que tengo derecho a vender este producto, que es nuevo,
+                auténtico y que cumple la normativa aplicable. *
               </label>
+
+              <div className="werbox-image-field">
+                <span className="form-label-with-icon">
+                  <ImageIcon size={15} /> Fotografías reales del producto (mínimo 3 y máximo 8)
+                </span>
+                <label
+                  className="werbox-image-dropzone"
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    handleImageSelection(event.dataTransfer.files);
+                  }}
+                >
+                  <input
+                    className="werbox-image-input"
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label="Elegir fotografías del producto"
+                    onChange={(event) => {
+                      handleImageSelection(event.target.files);
+                      event.target.value = "";
+                    }}
+                  />
+                  <div className="werbox-image-empty">
+                    <ImageIcon size={30} />
+                    <strong>Arrastra aquí tus fotografías</strong>
+                    <span>o haz clic para elegir varias desde tu ordenador</span>
+                    <small>Obligatorias 3 fotografías · JPG, PNG o WebP · Máximo 5 MB por foto</small>
+                  </div>
+                </label>
+                {imagePreviews.length > 0 && (
+                  <div className="werbox-image-gallery">
+                    {imagePreviews.map((preview, index) => (
+                      <div className="werbox-image-thumb" key={preview}>
+                        <img src={preview} alt={`Fotografía ${index + 1} del producto`} />
+                        <span>{index === 0 ? "Principal" : `Foto ${index + 1}`}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeSelectedImage(index)}
+                          aria-label={`Quitar fotografía ${index + 1}`}
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               {notice && (
                 <p className="form-notice" role="alert">{notice}</p>
               )}
 
               <div className="modal-actions">
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={() => {
+                    setNotice("");
+                    setSellStep(1);
+                  }}
+                >
+                  Volver
+                </button>
                 <button
                   type="button"
                   className="button button-secondary"
@@ -1617,86 +2633,35 @@ export default function App() {
                   )}
                 </button>
               </div>
-            </form>
+                            </>
+              )}
+</form>
           </section>
         </div>
       )}
 
 
       {ordersOpen && (
-        <main className="plazzo-orders-page">
-          <div className="plazzo-orders-breadcrumb">
-            <button type="button" onClick={() => setOrdersOpen(false)}>Mi cuenta</button>
+        <main className="werbox-orders-page">
+          <div className="werbox-orders-breadcrumb">
+            <button type="button" onClick={() => setOrdersOpen(false)}>Volver a la tienda</button>
             <span>›</span>
             <strong>Mis pedidos</strong>
           </div>
 
-          <div className="plazzo-orders-title-row">
+          <div className="werbox-orders-title-row">
             <h1>Mis pedidos</h1>
-            <span className="plazzo-orders-account-note">Tu actividad de compra en Werbox</span>
+            <span className="werbox-orders-account-note">Tu actividad de compra en Werbox</span>
           </div>
 
-          <form className="plazzo-orders-search" onSubmit={event => event.preventDefault()}>
-            <input
-              value={ordersSearch}
-              onChange={event => setOrdersSearch(event.target.value)}
-              placeholder="Buscar todos los pedidos"
-              aria-label="Buscar todos los pedidos"
-            />
-            <button type="submit">Buscar pedidos</button>
-          </form>
-
-          <div className="plazzo-orders-tabs" role="tablist" aria-label="Secciones de pedidos">
-            {["Pedidos", "Volver a comprar", "Pendiente de envío", "Amazon Pay"].map(tab => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={ordersTab === tab}
-                className={ordersTab === tab ? "is-active" : ""}
-                onClick={() => setOrdersTab(tab)}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <div className="plazzo-orders-filter-row">
-            <label>
-              <strong>0 pedidos realizados en</strong>
-              <select value={ordersPeriod} onChange={event => setOrdersPeriod(event.target.value)}>
-                <option value="3">últimos 3 meses</option>
-                <option value="6">últimos 6 meses</option>
-                <option value="12">últimos 12 meses</option>
-                <option value="all">todo el historial</option>
-              </select>
-            </label>
-            <button type="button" className="plazzo-orders-transactions" onClick={() => window.alert("Las transacciones estarán disponibles cuando se conecten los pagos y pedidos de Werbox.")}>
-              Ver transacciones
-            </button>
-          </div>
-
-          <section className="plazzo-orders-empty">
-            <div className="plazzo-orders-empty-icon"><PackageCheck size={39} strokeWidth={1.5} /></div>
-            <h2>
-              {ordersTab === "Pedidos" ? "Todavía no tienes pedidos" :
-               ordersTab === "Volver a comprar" ? "Aún no tienes productos para volver a comprar" :
-               ordersTab === "Pendiente de envío" ? "No tienes pedidos pendientes de envío" :
-               "Consulta tus pagos de Werbox"}
-            </h2>
+          <section className="werbox-orders-empty">
+            <div className="werbox-orders-empty-icon"><PackageCheck size={39} strokeWidth={1.5} /></div>
+            <h2>La consulta de pedidos está pendiente</h2>
             <p>
-              {ordersTab === "Pedidos"
-                ? "Parece que no has realizado pedidos en los últimos tres meses."
-                : ordersTab === "Volver a comprar"
-                  ? "Cuando compres productos en Werbox, podrás encontrarlos aquí."
-                  : ordersTab === "Pendiente de envío"
-                    ? "Aquí aparecerán las compras que estén pendientes de envío."
-                    : "La información de pagos aparecerá cuando el sistema de pagos esté conectado."}
+              El sistema de pedidos y pagos todavía no está conectado. No hay
+              datos de compras disponibles para mostrar.
             </p>
-            <button type="button" className="plazzo-orders-year" onClick={() => { setOrdersPeriod("all"); setOrdersTab("Pedidos"); }}>
-              Ver pedidos en 2026
-            </button>
-            <button type="button" className="plazzo-orders-back" onClick={() => { setOrdersOpen(false); document.getElementById("explorar")?.scrollIntoView({ behavior: "smooth" }); }}>
+            <button type="button" className="werbox-orders-back" onClick={() => { setOrdersOpen(false); document.getElementById("explorar")?.scrollIntoView({ behavior: "smooth" }); }}>
               Volver a explorar productos
             </button>
           </section>
@@ -1704,81 +2669,297 @@ export default function App() {
       )}
 
       {selectedProduct && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedProduct(null);
-          }}
-        >
-          <section
-            className="product-detail-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="product-detail-title"
-          >
-            <button
-              type="button"
-              className="detail-close icon-button"
-              onClick={() => setSelectedProduct(null)}
-              aria-label="Cerrar"
-            >
-              <X size={20} />
+        <main className="werbox-product-page">
+          <div className="werbox-product-breadcrumb">
+            <button type="button" onClick={() => setSelectedProduct(null)}>
+              Volver a explorar
             </button>
+            <span>›</span>
+            <span>{selectedProduct.category}</span>
+          </div>
 
-            <div className="detail-image">
-              {selectedProduct.image_url ? (
-                <img
-                  src={selectedProduct.image_url}
-                  alt={selectedProduct.title}
-                />
-              ) : (
-                (() => {
-                  const Icon =
-                    getCategory(selectedProduct.category)?.icon || Package;
-                  return <Icon size={80} strokeWidth={1.1} />;
-                })()
-              )}
-            </div>
+          {(() => {
+            const images = Array.isArray(selectedProduct.image_urls)
+              ? selectedProduct.image_urls.filter(Boolean)
+              : [];
+            const allImages = images.length
+              ? images
+              : (selectedProduct.image_url ? [selectedProduct.image_url] : []);
+            const activeImage = allImages[detailImageIndex] || allImages[0];
+            const videos = Array.isArray(selectedProduct.video_urls)
+              ? selectedProduct.video_urls.filter(Boolean)
+              : [];
+            const specifications =
+              selectedProduct.specifications &&
+              typeof selectedProduct.specifications === "object" &&
+              !Array.isArray(selectedProduct.specifications)
+                ? Object.entries(selectedProduct.specifications).filter(
+                    ([key, value]) =>
+                      key && value !== null && value !== undefined &&
+                      String(value).trim() !== ""
+                  )
+                : [];
 
-            <div className="detail-content">
-              <span className="section-kicker">
-                {selectedProduct.category}
-              </span>
-              <h2 id="product-detail-title">{selectedProduct.title}</h2>
-              <strong className="detail-price">
-                {formatPrice(selectedProduct.price)}
-              </strong>
-              <p className="detail-town">
-                <MapPin size={15} /> {selectedProduct.town}
-              </p>
+            return (
+              <>
 
-              {selectedProduct.condition && (
-                <span className="condition-tag detail-condition">
-                  {selectedProduct.condition}
-                </span>
-              )}
+                {/* CARRUSEL DE PRODUCTOS RELACIONADOS */}
+                {(() => {
+                  const relatedProducts = products
+                    .filter((product) =>
+                      product.id !== selectedProduct.id &&
+                      product.status === "active" &&
+                      (
+                        product.category === selectedProduct.category
+                      )
+                    )
+                    .slice(0, 40);
 
-              <p className="detail-description">
-                {selectedProduct.description || " "}
-              </p>
+                  if (!relatedProducts.length) return null;
 
-              <button
-                type="button"
-                className="button button-primary detail-favorite"
-                onClick={() => toggleFavorite(selectedProduct.id)}
-              >
-                <Heart
-                  size={17}
-                  fill={favorites.includes(selectedProduct.id) ? "currentColor" : "none"}
-                />
-                {favorites.includes(selectedProduct.id)
-                  ? t.favorites
-                  : "Añadir a favoritos"}
-              </button>
-            </div>
-          </section>
-        </div>
+                  return (
+                    <section className="werbox-related-products">
+                      <h2>Productos relacionados</h2>
+                      <div className="werbox-related-track">
+                        {relatedProducts.map((product) => {
+                          const image =
+                            product.image_url ||
+                            (Array.isArray(product.image_urls)
+                              ? product.image_urls[0]
+                              : "");
+
+                          const rating = Number(product.werbox_rating);
+
+                          return (
+                            <button
+                              type="button"
+                              className="werbox-related-card"
+                              key={product.id}
+                              onClick={() => openProduct(product)}
+                            >
+                              <div className="werbox-related-image">
+                                {image
+                                  ? <img src={image} alt={product.title} />
+                                  : <span>Sin imagen</span>}
+                              </div>
+                              <div className="werbox-related-info">
+                                <span className="werbox-related-name">
+                                  {product.title}
+                                </span>
+                                <strong className="werbox-related-price">
+                                  {Number(product.price).toLocaleString("es-ES", {
+                                    style: "currency",
+                                    currency: "EUR"
+                                  })}
+                                </strong>
+                                {Number.isFinite(rating) &&
+                                  rating >= 0 &&
+                                  rating <= 5 && (
+                                    <span className="werbox-related-rating">
+                                      <span className="werbox-related-stars">
+                                        {"★".repeat(Math.round(rating))}
+                                        {"☆".repeat(5 - Math.round(rating))}
+                                      </span>
+                                      {rating.toFixed(1)}/5
+                                    </span>
+                                  )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })()}
+                <div className="werbox-product-layout">
+                  <section className="werbox-product-gallery" aria-label="Galería del producto">
+                    <div className="werbox-product-thumbnails">
+                      {allImages.map((url, index) => (
+                        <button
+                          type="button"
+                          key={`${url}-${index}`}
+                          className={`werbox-product-thumb ${index === detailImageIndex ? "is-active" : ""}`}
+                          onClick={() => setDetailImageIndex(index)}
+                          aria-label={`Ver fotografía ${index + 1}`}
+                        >
+                          <img src={url} alt="" />
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="werbox-product-main-media">
+                      {activeImage ? (
+                        <img
+                          src={activeImage}
+                          alt={selectedProduct.title}
+                        />
+                      ) : (
+                        (() => {
+                          const Icon =
+                            getCategory(selectedProduct.category)?.icon || Package;
+                          return <Icon size={90} strokeWidth={1.1} />;
+                        })()
+                      )}
+                    </div>
+
+                    {videos.length > 0 && (
+                      <div className="werbox-product-videos">
+                        <h3>Vídeos del producto</h3>
+                        {videos.map((url, index) => (
+                          <video
+                            key={`${url}-${index}`}
+                            src={url}
+                            controls
+                            preload="metadata"
+                            aria-label={`Vídeo ${index + 1} del producto`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  <section className="werbox-product-information">
+                    <span className="section-kicker">
+                      {selectedProduct.category}
+                    </span>
+
+                    <h1 id="product-detail-title">{selectedProduct.title}</h1>
+
+                    {selectedProduct.brand && (
+                      <p className="werbox-product-brand">
+                        Marca: <strong>{selectedProduct.brand}</strong>
+                      </p>
+                    )}
+
+                    <div className="werbox-product-price">
+                      {formatPrice(selectedProduct.price)}
+                    </div>
+
+                    <div className="werbox-product-meta">
+                      {selectedProduct.condition && (
+                        <span className="condition-tag">
+                          {selectedProduct.condition}
+                        </span>
+                      )}
+                      {selectedProduct.city && (
+                        <span className="werbox-product-location">
+                          <MapPin size={15} />
+                          {selectedProduct.city}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="werbox-product-divider" />
+
+                    <h2>Descripción del producto</h2>
+                    <p className="werbox-product-description">
+                      {selectedProduct.description ||
+                        "El vendedor no ha añadido una descripción."}
+                    </p>
+
+                    {specifications.length > 0 && (
+                      <section className="werbox-product-specifications">
+                        <h2>Características y especificaciones</h2>
+                        <dl>
+                          {specifications.map(([key, value]) => (
+                            <div key={key} className="werbox-specification-row">
+                              <dt>{key.replace(/[_-]/g, " ")}</dt>
+                              <dd>
+                                {typeof value === "object"
+                                  ? JSON.stringify(value)
+                                  : String(value)}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </section>
+                    )}
+
+                    <button
+                      type="button"
+                      className="button button-secondary werbox-detail-favorite"
+                      onClick={() => toggleFavorite(selectedProduct.id)}
+                    >
+                      <Heart
+                        size={17}
+                        fill={favorites.includes(selectedProduct.id)
+                          ? "currentColor"
+                          : "none"}
+                      />
+                      {favorites.includes(selectedProduct.id)
+                        ? "Guardado en favoritos"
+                        : "Añadir a favoritos"}
+                    </button>
+                  </section>
+
+                  <aside className="werbox-product-buybox">
+                    <span className="section-kicker">COMPRA EN WERBOX</span>
+                    <div className="werbox-buybox-price">
+                      {formatPrice(selectedProduct.price)}
+                    </div>
+
+                    <p className="werbox-buybox-note">
+                      Producto anunciado por un vendedor independiente.
+                    </p>
+
+                    {selectedProduct.stock !== null &&
+                      selectedProduct.stock !== undefined && (
+                        <p className="werbox-buybox-stock">
+                          Unidades indicadas por el vendedor:{" "}
+                          <strong>{selectedProduct.stock}</strong>
+                        </p>
+                      )}
+
+                    <label className="werbox-quantity-label">
+                      Cantidad
+                      <input
+                        type="number"
+                        min="1"
+                        max={selectedProduct.stock || undefined}
+                        value={detailQuantity}
+                        onChange={(event) => {
+                          const value = Math.max(
+                            1,
+                            Math.floor(Number(event.target.value) || 1)
+                          );
+                          setDetailQuantity(
+                            selectedProduct.stock
+                              ? Math.min(value, Number(selectedProduct.stock))
+                              : value
+                          );
+                        }}
+                      />
+                    </label>
+
+                    <button
+                      type="button"
+                      className="button button-primary werbox-buy-button"
+                      disabled
+                      title="La cesta estará disponible cuando se implemente el proceso de compra."
+                    >
+                      Añadir a la cesta
+                    </button>
+
+                    <button
+                      type="button"
+                      className="button button-secondary werbox-buy-button"
+                      disabled
+                      title="El pago estará disponible cuando se implemente el proceso de compra."
+                    >
+                      Comprar ahora
+                    </button>
+
+                    <p className="werbox-buybox-legal">
+                      La cesta y el pago todavía no están disponibles.
+                      Consulta con el vendedor las condiciones de entrega
+                      y devolución antes de realizar una compra.
+                    </p>
+                  </aside>
+                </div>
+              </>
+            );
+          })()}
+        </main>
       )}
     </div>
   );

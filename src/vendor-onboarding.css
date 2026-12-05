@@ -1,0 +1,203 @@
+.vendor-onboarding {
+  min-height: 100vh;
+  padding: 24px;
+  background: #f4f7f8;
+  color: #20313b;
+  font-family: inherit;
+}
+.vo-header {
+  max-width: 920px;
+  margin: 0 auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vo-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #36505d;
+  text-decoration: none;
+  font-size: 14px;
+}
+.vo-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #1B5E7B;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.vo-brand small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+.vo-logo {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #1B5E7B;
+  color: white;
+  font-size: 25px;
+  font-weight: 800;
+}
+.vo-card {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 36px;
+  border: 1px solid #e1e8eb;
+  border-radius: 16px;
+  background: white;
+}
+.vo-intro { margin-bottom: 30px; }
+.vo-kicker {
+  color: #1B5E7B;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.vo-intro h1 { margin: 9px 0; font-size: 29px; }
+.vo-intro p, .vo-help { color: #687984; line-height: 1.6; }
+.vo-card h2 {
+  margin: 30px 0 12px;
+  font-size: 18px;
+}
+.vo-card label:not(.vo-check):not(.vo-plan) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+  color: #344955;
+  font-size: 13px;
+  font-weight: 650;
+}
+.vo-card input:not([type="checkbox"]):not([type="radio"]),
+.vo-card select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d6e0e5;
+  border-radius: 8px;
+  background: #fff;
+  color: #20313b;
+  font: inherit;
+  font-weight: 400;
+}
+.vo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+.vo-full { grid-column: 1 / -1; }
+.vo-choice-grid, .vo-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.vo-choice, .vo-plan {
+  min-height: 90px;
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  text-align: left;
+  border: 1px solid #dce5e9;
+  border-radius: 10px;
+  background: white;
+  color: #263b47;
+  cursor: pointer;
+}
+.vo-choice.selected, .vo-plan.selected {
+  border: 2px solid #1B5E7B;
+  background: #f3f8fa;
+}
+.vo-choice span, .vo-plan span {
+  color: #687984;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.vo-plan input { accent-color: #1B5E7B; }
+.vo-conditional {
+  margin-top: 16px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #f7f9fa;
+}
+.vo-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #1B5E7B;
+  border-radius: 8px;
+  background: white;
+  color: #1B5E7B;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vo-consents {
+  display: grid;
+  gap: 13px;
+  margin: 15px 0;
+}
+.vo-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 15px 0;
+  color: #425762;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vo-check input {
+  margin-top: 3px;
+  accent-color: #1B5E7B;
+}
+.vo-legal-note {
+  padding: 13px;
+  border-radius: 8px;
+  background: #f4f7f8;
+  color: #61727c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.vo-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff1f0;
+  color: #a42c25;
+  font-size: 13px;
+}
+.vo-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #1B5E7B;
+  color: white;
+  font-weight: 750;
+  cursor: pointer;
+}
+.vo-submit:disabled { opacity: .6; cursor: wait; }
+.vo-result {
+  max-width: 620px;
+  margin-top: 9vh;
+  text-align: center;
+}
+.vo-result > svg { color: #1B5E7B; margin: 20px auto 0; }
+.vo-result p { color: #61727c; line-height: 1.7; }
+@media (max-width: 650px) {
+  .vendor-onboarding { padding: 14px; }
+  .vo-card { padding: 22px 17px; }
+  .vo-intro h1 { font-size: 24px; }
+  .vo-grid, .vo-choice-grid, .vo-plan-grid { grid-template-columns: 1fr; }
+  .vo-header { align-items: flex-start; gap: 12px; }
+  .vo-brand { font-size: 12px; }
+}
