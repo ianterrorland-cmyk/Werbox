@@ -3,6 +3,14 @@
     {
       "source": "/admin",
       "destination": "/"
+    },
+    {
+      "source": "/vendedores",
+      "destination": "/"
+    },
+    {
+      "source": "/vendedores/alta",
+      "destination": "/"
     }
   ]
 }
