@@ -1,3 +1,4 @@
+import WerboxLogo from "./WerboxLogo.jsx";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -475,7 +476,7 @@ export default function AuthPanel() {
               <X size={20} />
             </button>
 
-            <div className="werbox-auth-brand">Werbox<span>.</span></div>
+            <div className="werbox-auth-brand"><WerboxLogo height={32} /></div>
 
             {mode === "recover" ? (
               <>

@@ -1,3 +1,4 @@
+import WerboxLogo from "./WerboxLogo.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, Package, ShoppingBag, Store, Megaphone, Gavel,
@@ -56,8 +57,8 @@ function Notice({ children, error = false }) {
   return (
     <div style={{
       display: "flex", alignItems: "flex-start", gap: 9, padding: 13,
-      borderRadius: 8, background: error ? "#fff1f0" : "#eef5f8",
-      color: error ? "#a3322b" : "#365d70", fontSize: 13, lineHeight: 1.6,
+      borderRadius: 8, background: error ? "#fff1f0" : "#eef8f3",
+      color: error ? "#a3322b" : "#367051", fontSize: 13, lineHeight: 1.6,
       marginBottom: 16,
     }}>
       {error ? <AlertCircle size={17} /> : <CheckCircle2 size={17} />}
@@ -278,7 +279,7 @@ export default function VendorPanel() {
       <div className="vendor-app">
         <main className="vendor-main">
           <section className="vendor-section-card vendor-placeholder">
-            <div className="vendor-brand-mark">W</div>
+            <WerboxLogo height={28} />
             <h2>{messages[accessState]?.[0]}</h2>
             <p>{messages[accessState]?.[1]}</p>
             {accessState === "not_vendor" && (
@@ -297,8 +298,8 @@ export default function VendorPanel() {
     <div className="vendor-app">
       <aside className={`vendor-sidebar ${sidebarOpen ? "is-open" : ""}`}>
         <div className="vendor-brand">
-          <div className="vendor-brand-mark">W</div>
-          <div><strong>WERBOX</strong><span>VENDEDORES</span></div>
+          <WerboxLogo height={28} />
+          <div><span>VENDEDORES</span></div>
           <button className="vendor-close-menu" onClick={() => setSidebarOpen(false)} aria-label="Cerrar menú">
             <X size={20} />
           </button>
@@ -414,7 +415,7 @@ export default function VendorPanel() {
                   {saving ? "Guardando..." : "Guardar cambios"}
                 </button>
               </form>
-              <p style={{ color: "#7b8790", fontSize: 12 }}>La edición de logotipo, portada, dominio y diseño público de la tienda se incorporará cuando esté disponible esa infraestructura.</p>
+              <p style={{ color: "#7b9085", fontSize: 12 }}>La edición de logotipo, portada, dominio y diseño público de la tienda se incorporará cuando esté disponible esa infraestructura.</p>
             </section>
           )}
 
@@ -429,7 +430,7 @@ export default function VendorPanel() {
               {vendorProfile.plan === "commission" && (
                 <>
                   <h3>Calculadora de comisiones</h3>
-                  <p style={{ color: "#7b8790", fontSize: 13 }}>Selecciona una subcategoría y el importe de una venta para calcular la comisión orientativa.</p>
+                  <p style={{ color: "#7b9085", fontSize: 13 }}>Selecciona una subcategoría y el importe de una venta para calcular la comisión orientativa.</p>
                   <div className="vendor-form">
                     <label>Subcategoría
                       <select value={commissionCategory} onChange={(e) => setCommissionCategory(e.target.value)}>

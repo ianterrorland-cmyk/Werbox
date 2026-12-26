@@ -1,3 +1,4 @@
+import WerboxLogo from "./WerboxLogo.jsx";
 import { useState } from "react";
 import { supabase } from "./lib/supabase";
 import { ArrowLeft, ShieldCheck, Store } from "lucide-react";
@@ -205,7 +206,7 @@ export default function VendorOnboarding() {
     return (
       <main className="vendor-onboarding">
         <section className="vo-card vo-result">
-          <div className="vo-logo">W</div>
+          <WerboxLogo height={28} />
           <ShieldCheck size={38} />
           <h1>Solicitud recibida</h1>
           <p>
@@ -228,8 +229,8 @@ export default function VendorOnboarding() {
           <ArrowLeft size={18} /> Volver a Werbox
         </a>
         <div className="vo-brand">
-          <span className="vo-logo">W</span>
-          <span>WERBOX <small>VENDEDORES</small></span>
+          <WerboxLogo height={28} />
+          <span><small>VENDEDORES</small></span>
         </div>
       </header>
 

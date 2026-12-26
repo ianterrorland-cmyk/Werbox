@@ -1,3 +1,4 @@
+import WerboxLogo from "./WerboxLogo.jsx";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -58,18 +59,18 @@ const categoryIcons = {
 };
 
 const categoryColors = {
-  "Móviles y telefonía": "#DDEBFA",
-  "Informática y ordenadores": "#E1E7ED",
+  "Móviles y telefonía": "#e1f6eb",
+  "Informática y ordenadores": "#e1ede7",
   "Tablets y lectores electrónicos": "#EAE0F7",
-  "Televisores y entretenimiento": "#DDEFF1",
+  "Televisores y entretenimiento": "#ddf1e6",
   "Audio y sonido": "#F6E1E8",
-  "Gaming y videojuegos": "#E9E8F8",
+  "Gaming y videojuegos": "#e8f8ef",
   "Fotografía y vídeo": "#F9E9CB",
-  "Smartwatches y wearables": "#DFF0E5",
-  "Hogar inteligente": "#DDEFF1",
+  "Smartwatches y wearables": "#dff0e7",
+  "Hogar inteligente": "#ddf1e6",
   "Gadgets y electrónica": "#EEEAE3",
-  "Componentes y redes": "#DDEBFA",
-  "Cables, cargadores y accesorios": "#E1E7ED",
+  "Componentes y redes": "#e1f6eb",
+  "Cables, cargadores y accesorios": "#e1ede7",
 };
 
 const conditions = ["Nuevo"];
@@ -1448,11 +1449,7 @@ export default function App() {
     <div className="app-shell">
       <header className="site-header">
         <a className="brand" href="#inicio" onClick={(event) => { event.preventDefault(); navigatePage(null); }} aria-label="Werbox, inicio">
-          <img
-            className="brand-logo-image"
-            src="/werbox-logo.jpg"
-            alt="Werbox"
-          />
+          <WerboxLogo height={38} />
         </a>
 
         <div className="delivery-location">
@@ -2035,11 +2032,7 @@ export default function App() {
         <div className="footer-main">
           <div className="footer-brand-column">
             <button type="button" className="brand footer-brand" onClick={() => navigatePage(null)}>
-              <img
-                className="brand-logo-image footer-logo-image"
-                src="/werbox-logo.jpg"
-                alt="Werbox"
-              />
+              <WerboxLogo height={38} />
             </button>
             <p>{t.footer}</p>
             <span className="footer-local-note">Un mercado para descubrir, vender y conectar.</span>

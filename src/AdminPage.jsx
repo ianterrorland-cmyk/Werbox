@@ -1,3 +1,4 @@
+import WerboxLogo from "./WerboxLogo.jsx";
 
 import { werboxSpecFields } from "./werboxProductSchema";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -12,7 +13,7 @@ const carouselInputStyle = {
   borderRadius: 7,
   padding: "9px 10px",
   background: "#fff",
-  color: "#26383d",
+  color: "#263d31",
   fontSize: 12,
 };
 
@@ -1432,7 +1433,7 @@ export default function AdminPage() {
   return (
     <div style={styles.layout}>
       <aside style={styles.sidebar}>
-        <Brand />
+        <Brand claro />
 
         <div style={styles.account}>
           <div style={styles.avatar}>
@@ -1494,16 +1495,7 @@ export default function AdminPage() {
         <header style={styles.header}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <img
-                src="/werbox-logo.jpg"
-                alt="Werbox"
-                style={{
-                  width: 150,
-                  maxHeight: 65,
-                  objectFit: "contain",
-                  display: "block",
-                }}
-              />
+              <WerboxLogo height={38} />
               <span style={styles.eyebrow}>ADMINISTRACIÓN</span>
             </div>
             <h1>{currentTitle}</h1>
@@ -1642,7 +1634,7 @@ export default function AdminPage() {
                   title="Publicados"
                   value={counts.published}
                   total={counts.total}
-                  color="#2d9872"
+                  color="#2d985e"
                 />
 
                 <Progress
@@ -2130,7 +2122,7 @@ export default function AdminPage() {
                   <section style={{
                     marginTop: 18,
                     padding: 15,
-                    border: "1px solid #dce5e8",
+                    border: "1px solid #dce8e2",
                     borderRadius: 12,
                     display: "grid",
                     gap: 13,
@@ -2251,7 +2243,7 @@ export default function AdminPage() {
                             <img
                               src={url}
                               alt=""
-                              style={{ width: 82, height: 82, objectFit: "cover", borderRadius: 8, border: "1px solid #dce5e8" }}
+                              style={{ width: 82, height: 82, objectFit: "cover", borderRadius: 8, border: "1px solid #dce8e2" }}
                             />
                             <button
                               type="button"
@@ -2281,7 +2273,7 @@ export default function AdminPage() {
                                 height: 82,
                                 objectFit: "cover",
                                 borderRadius: 8,
-                                border: "1px solid #dce5e8",
+                                border: "1px solid #dce8e2",
                               }}
                             />
                             <button
@@ -2318,7 +2310,7 @@ export default function AdminPage() {
                   gap: 10,
                   marginTop: 18,
                   padding: 13,
-                  border: "1px solid #dce5e8",
+                  border: "1px solid #dce8e2",
                   borderRadius: 10,
                   lineHeight: 1.5,
                 }}>
@@ -2423,13 +2415,13 @@ export default function AdminPage() {
           <section style={{ ...styles.panel, background: "#FFF9ED", border: "1px solid #E7DDCA" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <div>
-                <span style={{ color: "#1B5E7B", fontSize: 12, fontWeight: 800, letterSpacing: 1 }}>
+                <span style={{ color: "#256241", fontSize: 12, fontWeight: 800, letterSpacing: 1 }}>
                   GESTIÓN DE USUARIOS
                 </span>
-                <h2 style={{ color: "#173B50", margin: "7px 0 4px" }}>
+                <h2 style={{ color: "#175031", margin: "7px 0 4px" }}>
                   {section === "sellers" ? "Vendedores" : "Compradores"}
                 </h2>
-                <p style={{ color: "#61717B", margin: 0 }}>
+                <p style={{ color: "#617b6d", margin: 0 }}>
                   {section === "sellers"
                     ? "Consulta las tiendas registradas y administra su estado."
                     : "Consulta las cuentas registradas que no tienen perfil de vendedor."}
@@ -2446,7 +2438,7 @@ export default function AdminPage() {
               </button>
             </div>
 
-            <div style={{ marginTop: 20, padding: 15, borderRadius: 12, background: "#F1EBDD", color: "#173B50" }}>
+            <div style={{ marginTop: 20, padding: 15, borderRadius: 12, background: "#F1EBDD", color: "#175031" }}>
               <strong>{section === "sellers"
                 ? userRows.length
                 : userRows.filter(user => !user.is_vendor).length}</strong>
@@ -2468,9 +2460,9 @@ export default function AdminPage() {
                 marginTop: 16,
                 padding: "12px 14px",
                 borderRadius: 9,
-                border: "1px solid #C8D7DF",
+                border: "1px solid #c8dfd3",
                 background: "#FFFFFF",
-                color: "#173B50",
+                color: "#175031",
                 fontSize: 14,
               }}
             />
@@ -2489,7 +2481,7 @@ export default function AdminPage() {
             )}
 
             {usersLoading && (
-              <p style={{ color: "#1B5E7B", marginTop: 18 }}>
+              <p style={{ color: "#256241", marginTop: 18 }}>
                 Cargando cuentas...
               </p>
             )}
@@ -2516,9 +2508,9 @@ export default function AdminPage() {
                     marginTop: 18,
                     padding: 24,
                     textAlign: "center",
-                    border: "1px dashed #C8D7DF",
+                    border: "1px dashed #c8dfd3",
                     borderRadius: 12,
-                    color: "#61717B",
+                    color: "#617b6d",
                   }}>
                     {userRows.length
                       ? "No hay resultados para esta búsqueda."
@@ -2545,22 +2537,22 @@ export default function AdminPage() {
                       }}
                     >
                       <div style={{ minWidth: 0, flex: "1 1 240px" }}>
-                        <strong style={{ display: "block", color: "#173B50", fontSize: 15 }}>
+                        <strong style={{ display: "block", color: "#175031", fontSize: 15 }}>
                           {section === "sellers"
                             ? (user.store_name || user.full_name || "Tienda sin nombre")
                             : (user.full_name || "Usuario sin nombre")}
                         </strong>
 
-                        <span style={{ display: "block", color: "#536A78", marginTop: 5, overflowWrap: "anywhere" }}>
+                        <span style={{ display: "block", color: "#537864", marginTop: 5, overflowWrap: "anywhere" }}>
                           {user.email || "Sin correo"}
                         </span>
 
-                        <small style={{ display: "block", color: "#71818A", marginTop: 7 }}>
+                        <small style={{ display: "block", color: "#718a7c", marginTop: 7 }}>
                           Registro: {date(user.created_at)}
                         </small>
 
                         {section === "sellers" && (
-                          <small style={{ display: "block", color: "#536A78", marginTop: 5 }}>
+                          <small style={{ display: "block", color: "#537864", marginTop: 5 }}>
                             Plan: {user.plan === "own_store" ? "Tienda propia" : user.plan === "commission" ? "Comisión" : "No indicado"}
                             {" · "}
                             {user.is_active ? "Activo" : "Desactivado"}
@@ -2568,7 +2560,7 @@ export default function AdminPage() {
                         )}
 
                         {user.last_sign_in_at && (
-                          <small style={{ display: "block", color: "#71818A", marginTop: 5 }}>
+                          <small style={{ display: "block", color: "#718a7c", marginTop: 5 }}>
                             Último acceso: {date(user.last_sign_in_at)}
                           </small>
                         )}
@@ -2579,8 +2571,8 @@ export default function AdminPage() {
                           <span style={{
                             padding: "6px 9px",
                             borderRadius: 20,
-                            background: "#EAF2F5",
-                            color: "#1B5E7B",
+                            background: "#eaf5ef",
+                            color: "#256241",
                             fontSize: 12,
                             fontWeight: 700,
                           }}>
@@ -2639,17 +2631,17 @@ export default function AdminPage() {
             }}>
               <div>
                 <span style={{
-                  color: "#1B5E7B",
+                  color: "#256241",
                   fontSize: 12,
                   fontWeight: 800,
                   letterSpacing: 1,
                 }}>
                   OPERACIONES
                 </span>
-                <h2 style={{ color: "#173B50", margin: "7px 0 4px" }}>
+                <h2 style={{ color: "#175031", margin: "7px 0 4px" }}>
                   Gestión de pedidos
                 </h2>
-                <p style={{ color: "#61717B", margin: 0 }}>
+                <p style={{ color: "#617b6d", margin: 0 }}>
                   Consulta pedidos, pagos, compradores, vendedores e historial.
                 </p>
               </div>
@@ -2755,14 +2747,14 @@ export default function AdminPage() {
                       <div style={{ minWidth: 0, flex: "1 1 240px" }}>
                         <strong style={{
                           display: "block",
-                          color: "#173B50",
+                          color: "#175031",
                           fontSize: 15,
                         }}>
                           Pedido #{order.order_number || order.id}
                         </strong>
                         <span style={{
                           display: "block",
-                          color: "#536A78",
+                          color: "#537864",
                           marginTop: 5,
                         }}>
                           {order.buyer_name || order.buyer_email || "Comprador"}
@@ -2773,7 +2765,7 @@ export default function AdminPage() {
                         </span>
                         <small style={{
                           display: "block",
-                          color: "#71818A",
+                          color: "#718a7c",
                           marginTop: 6,
                         }}>
                           {date(order.created_at)}
@@ -2791,12 +2783,12 @@ export default function AdminPage() {
                         <div style={{ textAlign: "right" }}>
                           <strong style={{
                             display: "block",
-                            color: "#173B50",
+                            color: "#175031",
                             fontSize: 16,
                           }}>
                             {money(Number(order.total_cents || 0) / 100)}
                           </strong>
-                          <small style={{ color: "#61717B" }}>
+                          <small style={{ color: "#617b6d" }}>
                             {order.status || "Sin estado"}
                           </small>
                         </div>
@@ -2819,7 +2811,7 @@ export default function AdminPage() {
               <section style={{
                 marginTop: 22,
                 padding: 20,
-                border: "1px solid #C8D7DF",
+                border: "1px solid #c8dfd3",
                 borderRadius: 12,
                 background: "#FFFFFF",
               }}>
@@ -2830,7 +2822,7 @@ export default function AdminPage() {
                   flexWrap: "wrap",
                   gap: 10,
                 }}>
-                  <h3 style={{ color: "#173B50", margin: 0 }}>
+                  <h3 style={{ color: "#175031", margin: 0 }}>
                     Detalle del pedido #{selectedOrder.order_number || selectedOrder.id}
                   </h3>
                   <button
@@ -2881,22 +2873,22 @@ export default function AdminPage() {
                       marginTop: 18,
                     }}>
                       <div>
-                        <strong style={{ color: "#173B50" }}>Comprador</strong>
-                        <p style={{ color: "#536A78" }}>
+                        <strong style={{ color: "#175031" }}>Comprador</strong>
+                        <p style={{ color: "#537864" }}>
                           {selectedOrder.buyer_name || "—"}<br />
                           {selectedOrder.buyer_email || "—"}
                         </p>
                       </div>
                       <div>
-                        <strong style={{ color: "#173B50" }}>Vendedor</strong>
-                        <p style={{ color: "#536A78" }}>
+                        <strong style={{ color: "#175031" }}>Vendedor</strong>
+                        <p style={{ color: "#537864" }}>
                           {selectedOrder.seller_name || "—"}<br />
                           {selectedOrder.seller_email || "—"}
                         </p>
                       </div>
                     </div>
 
-                    <h4 style={{ color: "#173B50", marginBottom: 8 }}>
+                    <h4 style={{ color: "#175031", marginBottom: 8 }}>
                       Artículos
                     </h4>
                     {(selectedOrder.items || selectedOrder.order_items || []).length
@@ -2904,9 +2896,9 @@ export default function AdminPage() {
                         <div key={item.id || index} style={{
                           padding: "10px 0",
                           borderBottom: "1px solid #E9E2D5",
-                          color: "#536A78",
+                          color: "#537864",
                         }}>
-                          <strong style={{ color: "#173B50" }}>
+                          <strong style={{ color: "#175031" }}>
                             {item.product_title || item.title || "Artículo"}
                           </strong>
                           {" · Cantidad: "}{item.quantity || 1}
@@ -2917,7 +2909,7 @@ export default function AdminPage() {
                       : <Empty text="Este pedido no contiene artículos disponibles en el detalle." />
                     }
 
-                    <h4 style={{ color: "#173B50", marginBottom: 8, marginTop: 20 }}>
+                    <h4 style={{ color: "#175031", marginBottom: 8, marginTop: 20 }}>
                       Historial de estados
                     </h4>
                     {(selectedOrder.events || selectedOrder.order_status_events || []).length
@@ -2925,9 +2917,9 @@ export default function AdminPage() {
                         <div key={event.id || index} style={{
                           padding: "9px 0",
                           borderBottom: "1px solid #E9E2D5",
-                          color: "#536A78",
+                          color: "#537864",
                         }}>
-                          <strong style={{ color: "#173B50" }}>
+                          <strong style={{ color: "#175031" }}>
                             {event.to_status || event.status || event.event_type || "Actualización"}
                           </strong>
                           {" · "}{date(event.created_at)}
@@ -2943,7 +2935,7 @@ export default function AdminPage() {
                       borderRadius: 10,
                       background: "#F5F0E6",
                     }}>
-                      <strong style={{ color: "#173B50" }}>
+                      <strong style={{ color: "#175031" }}>
                         Actualizar estado del pedido
                       </strong>
                       <div style={{
@@ -2976,7 +2968,7 @@ export default function AdminPage() {
                           {orderSaving ? "Guardando..." : "Guardar estado"}
                         </button>
                       </div>
-                      <p style={{ color: "#61717B", fontSize: 12, marginBottom: 0 }}>
+                      <p style={{ color: "#617b6d", fontSize: 12, marginBottom: 0 }}>
                         El servidor comprobará las reglas del pedido y del pago antes de aceptar el cambio.
                         Este control no ejecuta cobros ni reembolsos en Stripe.
                       </p>
@@ -2995,7 +2987,7 @@ export default function AdminPage() {
               <div style={styles.panelHeader}>
                 <div>
                   <h2 style={{ margin: "0 0 7px" }}>Carrusel superior</h2>
-                  <p style={{ color: "#64747a", fontSize: 12, margin: 0 }}>
+                  <p style={{ color: "#647a6e", fontSize: 12, margin: 0 }}>
                     Administra las imágenes que aparecen en la página principal de Werbox.
                   </p>
                 </div>
@@ -3067,7 +3059,7 @@ export default function AdminPage() {
               <div style={styles.panelHeader}>
                 <div>
                   <h3 style={{ margin: 0 }}>Imágenes del carrusel</h3>
-                  <p style={{ color: "#64747a", fontSize: 11 }}>
+                  <p style={{ color: "#647a6e", fontSize: 11 }}>
                     Arrastra las tarjetas para cambiar su posición.
                   </p>
                 </div>
@@ -3134,7 +3126,7 @@ export default function AdminPage() {
                         </strong>
                         <span style={{
                           fontSize: 10,
-                          color: item.is_active ? "#24734c" : "#a33c30",
+                          color: item.is_active ? "#247348" : "#a33c30",
                           fontWeight: 700,
                         }}>
                           {item.is_active ? "ACTIVA" : "DESACTIVADA"}
@@ -3418,7 +3410,7 @@ export default function AdminPage() {
                   style={{
                     marginTop: 18,
                     padding: 14,
-                    border: "1px solid #d8e1e7",
+                    border: "1px solid #d8e7df",
                     borderRadius: 12,
                     background: "#f7f9fa",
                     display: "grid",
@@ -3443,7 +3435,7 @@ export default function AdminPage() {
                   </p>
 
                   {selected.ai_reviewed_at && (
-                    <small style={{ color: "#64748b" }}>
+                    <small style={{ color: "#648b76" }}>
                       Último análisis: {date(selected.ai_reviewed_at)}
                     </small>
                   )}
@@ -3456,7 +3448,7 @@ export default function AdminPage() {
                         gridTemplateColumns: "minmax(125px, 0.35fr) 1fr",
                         gap: 8,
                         paddingTop: 7,
-                        borderTop: "1px solid #e2e8f0",
+                        borderTop: "1px solid #e2f0e8",
                         fontSize: 13,
                       }}
                     >
@@ -3478,7 +3470,7 @@ export default function AdminPage() {
                     </button>
                   </div>
 
-                  <small style={{ color: "#64748b" }}>
+                  <small style={{ color: "#648b76" }}>
                     La IA solo aporta información. No publica, aprueba ni rechaza anuncios.
                   </small>
                 </section>
@@ -3488,7 +3480,7 @@ export default function AdminPage() {
                 <section style={{
                   marginTop: 18,
                   padding: 15,
-                  border: "1px solid #d8e1e7",
+                  border: "1px solid #d8e7df",
                   borderRadius: 12,
                   display: "grid",
                   gap: 10,
@@ -3535,7 +3527,7 @@ export default function AdminPage() {
                 <section style={{
                   marginTop: 14,
                   padding: 15,
-                  border: "1px solid #d8e1e7",
+                  border: "1px solid #d8e7df",
                   borderRadius: 12,
                   display: "grid",
                   gap: 9,
@@ -3559,14 +3551,14 @@ export default function AdminPage() {
                 <section style={{
                   marginTop: 14,
                   padding: 15,
-                  border: "1px solid #d8e1e7",
+                  border: "1px solid #d8e7df",
                   borderRadius: 12,
                   display: "grid",
                   gap: 9,
                 }}>
                   <h3 style={{ margin: 0 }}>Declaración legal</h3>
                   <strong style={{
-                    color: selected.legality_declaration ? "#18794e" : "#b42318"
+                    color: selected.legality_declaration ? "#217045" : "#b42318"
                   }}>
                     {selected.legality_declaration
                       ? "Declaración aceptada por el vendedor"
@@ -3582,7 +3574,7 @@ export default function AdminPage() {
                 <section style={{
                   marginTop: 14,
                   padding: 15,
-                  border: "1px solid #d8e1e7",
+                  border: "1px solid #d8e7df",
                   borderRadius: 12,
                   display: "grid",
                   gap: 10,
@@ -3612,7 +3604,7 @@ export default function AdminPage() {
                 <section style={{
                   marginTop: 14,
                   padding: 15,
-                  border: "1px solid #d8e1e7",
+                  border: "1px solid #d8e7df",
                   borderRadius: 12,
                   display: "grid",
                   gap: 10,
@@ -3630,12 +3622,12 @@ export default function AdminPage() {
                           gap: 10,
                           flexWrap: "wrap",
                           padding: "9px 0",
-                          borderBottom: "1px solid #e5eaf0",
+                          borderBottom: "1px solid #e5f0ea",
                         }}
                       >
                         <div>
                           <strong>{document.file_name || "Documento"}</strong>
-                          <small style={{ display: "block", color: "#64748b" }}>
+                          <small style={{ display: "block", color: "#648b76" }}>
                             {(document.document_type || "Documento").replaceAll("_", " ")}
                             {" · "}
                             {document.review_status || "Pendiente de revisión"}
@@ -3650,7 +3642,7 @@ export default function AdminPage() {
                             href={document.signedUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ color: "#1B5E7B", fontWeight: 700 }}
+                            style={{ color: "#256241", fontWeight: 700 }}
                           >
                             Abrir documento
                           </a>
@@ -3726,7 +3718,7 @@ const companyFieldStyle = {
   display: "flex",
   flexDirection: "column",
   gap: 6,
-  color: "#526a73",
+  color: "#527361",
   fontSize: 11,
   fontWeight: 700,
 };
@@ -3735,20 +3727,20 @@ const companyInputStyle = {
   width: "100%",
   minWidth: 0,
   boxSizing: "border-box",
-  border: "1px solid #d7e2e5",
+  border: "1px solid #d7e5dd",
   borderRadius: 8,
   background: "#fff",
-  color: "#18323b",
+  color: "#183b28",
   padding: "11px 12px",
   font: "inherit",
   fontWeight: 400,
 };
 
-function Brand() {
+function Brand({ claro = false }) {
   return (
     <div style={styles.brand}>
-      Werbox<span>.</span>
-      <small>ADMIN</small>
+      <WerboxLogo claro={claro} height={32} />
+      <small style={claro ? undefined : { color: "#256241" }}>ADMIN</small>
     </div>
   );
 }
@@ -3821,7 +3813,7 @@ function Progress({ title, value, total, color }) {
           style={{
             width: percentage + "%",
             height: "100%",
-            background: color || "#1B5E7B",
+            background: color || "#256241",
           }}
         />
       </div>
@@ -3834,14 +3826,14 @@ const styles = {
     minHeight: "100vh",
     display: "flex",
     background: "#FAF9F6",
-    color: "#18323b",
+    color: "#183b28",
     fontFamily: "Inter, system-ui, sans-serif",
   },
 
   sidebar: {
     width: 260,
     flex: "0 0 260px",
-    background: "#123f52",
+    background: "#174e30",
     color: "#FFFDF8",
     padding: "24px 16px 18px",
     display: "flex",
@@ -3876,7 +3868,7 @@ const styles = {
     display: "grid",
     placeItems: "center",
     background: "#F2A900",
-    color: "#123f52",
+    color: "#174e30",
     fontWeight: 800,
   },
 
@@ -3886,7 +3878,7 @@ const styles = {
   },
 
   groupTitle: {
-    color: "#9db8c3",
+    color: "#9dc3ae",
     fontSize: 9,
     fontWeight: 800,
     letterSpacing: "1px",
@@ -3898,7 +3890,7 @@ const styles = {
     border: 0,
     borderRadius: 7,
     background: "transparent",
-    color: "#d9e5e9",
+    color: "#d9e9e0",
     padding: "9px 10px",
     textAlign: "left",
     fontSize: 11,
@@ -3916,7 +3908,7 @@ const styles = {
 
   counter: {
     background: "#F2A900",
-    color: "#173d4e",
+    color: "#174e30",
     borderRadius: 20,
     padding: "2px 7px",
   },
@@ -3948,14 +3940,14 @@ const styles = {
   },
 
   eyebrow: {
-    color: "#84969d",
+    color: "#849d8f",
     fontSize: 9,
     fontWeight: 800,
     letterSpacing: "1.2px",
   },
 
   secure: {
-    color: "#638078",
+    color: "#638070",
     fontSize: 11,
   },
 
@@ -3982,7 +3974,7 @@ const styles = {
     flexDirection: "column",
     gap: 8,
     fontSize: 11,
-    color: "#73858c",
+    color: "#738c7e",
   },
 
   statAccent: {
@@ -4014,7 +4006,7 @@ const styles = {
   textButton: {
     border: 0,
     background: "transparent",
-    color: "#1B5E7B",
+    color: "#256241",
     cursor: "pointer",
     fontWeight: 700,
     fontSize: 11,
@@ -4059,14 +4051,14 @@ const styles = {
     placeItems: "center",
     borderRadius: 7,
     background: "#F3F0E8",
-    color: "#91a2a8",
+    color: "#91a89c",
     fontSize: 9,
   },
 
   progressHeader: {
     display: "flex",
     justifyContent: "space-between",
-    color: "#62777f",
+    color: "#627f6f",
     fontSize: 11,
     marginBottom: 6,
   },
@@ -4079,7 +4071,7 @@ const styles = {
   },
 
   hint: {
-    color: "#91a0a5",
+    color: "#91a59a",
     fontSize: 10,
     lineHeight: 1.6,
     marginTop: 13,
@@ -4097,12 +4089,12 @@ const styles = {
     width: 7,
     height: 7,
     borderRadius: 9,
-    background: "#1B5E7B",
+    background: "#256241",
   },
 
   pill: {
     background: "#eef3f5",
-    color: "#526d78",
+    color: "#527863",
     borderRadius: 25,
     padding: "5px 8px",
     fontSize: 9,
@@ -4112,8 +4104,8 @@ const styles = {
 
   notice: {
     background: "#edf7f2",
-    border: "1px solid #c9e6d7",
-    color: "#28694f",
+    border: "1px solid #c9e6d6",
+    color: "#286946",
     padding: 11,
     borderRadius: 8,
     marginBottom: 15,
@@ -4133,7 +4125,7 @@ const styles = {
   secondary: {
     border: "1px solid #DED7CA",
     background: "#FFFDF8",
-    color: "#315b6b",
+    color: "#316b4c",
     borderRadius: 8,
     padding: "10px 13px",
     fontWeight: 700,
@@ -4143,7 +4135,7 @@ const styles = {
 
   primary: {
     border: 0,
-    background: "#1B5E7B",
+    background: "#256241",
     color: "#FFFDF8",
     borderRadius: 8,
     padding: "10px 13px",
@@ -4169,7 +4161,7 @@ const styles = {
     alignItems: "center",
     gap: 7,
     fontSize: 10,
-    color: "#71838a",
+    color: "#718a7c",
   },
 
   toolbar: {
@@ -4194,7 +4186,7 @@ const styles = {
     padding: "10px 12px",
     background: "#FFFDF8",
     fontSize: 11,
-    color: "#31515d",
+    color: "#315d45",
   },
 
   productList: {
@@ -4230,7 +4222,7 @@ const styles = {
     placeItems: "center",
     borderRadius: 8,
     background: "#F3F0E8",
-    color: "#91a2a8",
+    color: "#91a89c",
     fontSize: 10,
     flex: "0 0 auto",
   },
@@ -4264,7 +4256,7 @@ const styles = {
   empty: {
     padding: 25,
     textAlign: "center",
-    color: "#91a0a5",
+    color: "#91a59a",
     fontSize: 11,
   },
 
@@ -4283,7 +4275,7 @@ const styles = {
     position: "fixed",
     inset: 0,
     zIndex: 80,
-    background: "#102b35a8",
+    background: "#103521a8",
     display: "grid",
     placeItems: "center",
     padding: 16,
@@ -4310,7 +4302,7 @@ const styles = {
   close: {
     border: 0,
     background: "#f0f4f5",
-    color: "#49636c",
+    color: "#496c59",
     borderRadius: 8,
     width: 34,
     height: 34,
@@ -4344,12 +4336,12 @@ const styles = {
   details: {
     minWidth: 0,
     fontSize: 11,
-    color: "#516a73",
+    color: "#517361",
     lineHeight: 1.6,
   },
 
   price: {
-    color: "#1B5E7B",
+    color: "#256241",
     fontSize: 19,
   },
 
@@ -4400,7 +4392,7 @@ const styles = {
 
   approve: {
     border: 0,
-    background: "#1d805c",
+    background: "#237a4b",
     color: "#FFFDF8",
     borderRadius: 8,
     padding: 10,
@@ -4424,7 +4416,7 @@ const styles = {
     border: "1px solid #DED7CA",
     borderRadius: 16,
     padding: 28,
-    color: "#18323b",
+    color: "#183b28",
     boxSizing: "border-box",
   },
 };
