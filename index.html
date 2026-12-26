@@ -17,6 +17,7 @@
       (function(d, t) {
         var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
         v.onload = function() {
+          var logo = 'https://werbox.vercel.app/favicon-192.png';
           window.voiceflow.chat.load({
             verify: { projectID: '6b301475de73cb7ae503c207' },
             url: 'https://general-runtime.voiceflow.com',
@@ -27,29 +28,36 @@
             versionVariant: 'published',
             assistant: {
               color: '#256241',
-palette: {
-  50:  '#eef7f2',
-  100: '#d5ebdf',
-  200: '#abd7bf',
-  300: '#7cbd9a',
-  400: '#479470',
-  500: '#256241',
-  600: '#1f5337',
-  700: '#19432d',
-  800: '#133322',
-  900: '#0c2217'
-},
+              palette: {
+                50: '#eef7f2',
+                100: '#d5ebdf',
+                200: '#abd7bf',
+                300: '#7cbd9a',
+                400: '#479470',
+                500: '#256241',
+                600: '#1f5337',
+                700: '#19432d',
+                800: '#133322',
+                900: '#0c2217'
+              },
               launcher: {
                 type: 'label',
                 label: 'Werbox AI'
               },
-             header: {
-  title: 'Werbox AI'
-},
-stylesheet: 'data:text/css;base64,LnZmcmMtY2hhdCwgLnZmcmMtY2hhdC0tZGlhbG9nLCAudmZyYy1oZWFkZXIsIC52ZnJjLWZvb3RlciwgLnZmLWZvb3RlciB7IGJhY2tncm91bmQ6ICNGM0YyREQgIWltcG9ydGFudDsgfQ=='
+              header: {
+                title: 'Werbox AI',
+                imageUrl: logo
+              },
+              avatar: {
+                imageUrl: logo
+              },
+              banner: {
+                title: 'Werbox AI',
+                imageUrl: logo
+              }
             }
           });
-        }
+        };
         v.src = 'https://cdn.voiceflow.com/widget-next/bundle.mjs';
         v.type = 'text/javascript';
         s.parentNode.insertBefore(v, s);
